@@ -7,41 +7,39 @@ def input_value_until_success(input_message, caster, valid_condition, error_mess
 
 
 initial_population = input_value_until_success(
-    "Quelle est la population initiale ?    ",
+    "Quelle est la population initiale ? ",
     int,
     lambda x: x > 0,
     "Entrer une population initiale supérieur à 0",
 )
 
 growth_rate = input_value_until_success(
-    "Quel est le taux d'accroissement ?    ",
+    "Quel est le taux d'accroissement ? ",
     float,
     lambda x: x > 0 and x != 1,
     "Entrer un taux supérieur à 0 et différent de 1.",
 )
-
-if growth_rate > 1:
-    target_population = input_value_until_success(
-        "Quelle est la population ciblée ?      ",
-        int,
-        lambda x: x > initial_population,
-        "Avec un taux d'accroissement positif, il faut que la population ciblée soient supérieur à la population initiale",
-    )
-else:
-    target_population = input_value_until_success(
-        "Quelle est la population ciblée ?      ",
-        int,
-        lambda x: x < initial_population,
-        "Avec un taux d'accroissement négatif, il faut que la population ciblée soient inférieur à la population initiale",
-    )
-
+is_growing = growth_rate > 1
 new_population = initial_population
 year = 0
-if growth_rate > 1:
+
+if is_growing:
+    target_population = input_value_until_success(
+        "Quelle est la population ciblée ? ",
+        int,
+        lambda x: x > initial_population,
+        "Avec un taux d'accroissement positif, il faut que la population ciblée soient supérieure à la population initiale",
+    )
     while new_population < target_population:
         new_population *= growth_rate
         year += 1
 else:
+    target_population = input_value_until_success(
+        "Quelle est la population ciblée ? ",
+        int,
+        lambda x: x < initial_population,
+        "Avec un taux d'accroissement négatif, il faut que la population ciblée soient inférieure à la population initiale",
+    )
     while new_population > target_population:
         new_population *= growth_rate
         year += 1
