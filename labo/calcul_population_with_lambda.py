@@ -1,8 +1,8 @@
 def input_value_until_success(input_message, caster, valid_condition, error_message):
     while True:
-        valeur = caster(input(input_message))
-        if valid_condition(valeur):
-            return valeur
+        value = caster(input(input_message))
+        if valid_condition(value):
+            return value
         print(error_message)
 
 
