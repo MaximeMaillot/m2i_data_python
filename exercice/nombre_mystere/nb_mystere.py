@@ -66,4 +66,8 @@ def nb_mystere(max_tries: int = 10, min_value: int = 1, max_value: int = 100) ->
         print(f"Nombre d'essai restant : {max_tries - count}")
 
 
-nb_mystere()
+def main():
+    nb_mystere()
+
+
+main()
