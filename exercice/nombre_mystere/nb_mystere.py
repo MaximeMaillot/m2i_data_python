@@ -30,7 +30,7 @@ def nb_mystere(max_tries: int = 10, min_value: int = 1, max_value: int = 100) ->
             try:
                 user_input = int(input("Entrez votre nombre : "))
             except ValueError:
-                print("Entrez un entier entre 1 et 100")
+                print(f"Entrez un entier entre {min_value} et {max_value}")
                 continue
             if user_input in user_inputs:
                 print(f"{generate_random_taunt()} Tu as déjà entré ce nombre")
@@ -52,7 +52,7 @@ def nb_mystere(max_tries: int = 10, min_value: int = 1, max_value: int = 100) ->
                     user_input_max = user_input
                 break
             else:
-                print("Entrez un nombre entre 1 et 100")
+                print(f"Entrez un nombre entre {min_value} et {max_value}")
         if user_input == random_value:
             print(f"T'as gagné en {count} essai(s)")
             print(
