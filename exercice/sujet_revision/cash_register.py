@@ -1,13 +1,13 @@
 from functools import partial
 
-from labo.utils.maxime_utils import Validator, ask_user_input
-from labo.utils.menu import create_menu_row, show_menu
 from exercice.sujet_revision.exercice import (
     NiveauStock,
-    rechercher_produit,
     niveau_stock,
+    rechercher_produit,
     show_catalogue,
 )
+from labo.utils.maxime_utils import Validator, ask_user_input
+from labo.utils.menu import create_menu_row, show_menu
 
 
 ## Inputs
