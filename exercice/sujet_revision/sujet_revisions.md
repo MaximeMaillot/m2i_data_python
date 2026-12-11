@@ -80,8 +80,8 @@ Avec une boucle `while True`, demande des prix d'articles un par un :
 Écris une fonction `calculer_prix(prix_unitaire, quantite, remise=0)` qui **retourne** le prix total après remise (la remise est un pourcentage : `10` veut dire 10 %).
 
 ```python
-print(calculer_prix(1.20, 5))       # 6.0
-print(calculer_prix(1.20, 5, 10))   # 5.4
+print(calculer_prix(1.20, 5))  # 6.0
+print(calculer_prix(1.20, 5, 10))  # 5.4
 ```
 
 ### 3.2 Le niveau de stock
@@ -97,9 +97,9 @@ print(calculer_prix(1.20, 5, 10))   # 5.4
 Écris une fonction `nombre_boites(quantite, taille_boite=6)` qui retourne le nombre de boîtes **nécessaires** (une boîte entamée compte comme une boîte).
 
 ```python
-print(nombre_boites(12))      # 2
-print(nombre_boites(13))      # 3
-print(nombre_boites(13, 4))   # 4
+print(nombre_boites(12))  # 2
+print(nombre_boites(13))  # 3
+print(nombre_boites(13, 4))  # 4
 ```
 
 ---
