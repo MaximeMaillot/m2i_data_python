@@ -234,4 +234,9 @@ def IHM() -> None:
                             cart.clear()
 
 
-IHM()
+def main():
+    IHM()
+
+
+if __name__ == "__main__":
+    main()
