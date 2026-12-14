@@ -60,12 +60,12 @@ def delete_song(songs, index):
     songs.pop(index)
 
 
+## Menu
 def add_song_menu(songs):
     song = ask_song_details()
     add_song(songs, song)
 
 
-## Menu
 def show_songs_menu(songs):
     for idx, song in enumerate(songs):
         print(
