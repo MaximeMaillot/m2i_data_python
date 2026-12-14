@@ -15,10 +15,16 @@ class Validator:
 
 
 def ask_user_input(
-    prompt: str, caster: any = str, validators: list[Validator] = [], max_attempts=5
+    prompt: str,
+    caster=str,
+    validators: list[Validator] = [],
+    max_attempts=5,
+    nullable=False,
 ) -> any:
     for _ in range(max_attempts):
         raw_user_input = input(prompt)
+        if nullable and raw_user_input.strip() == "":
+            return None
         try:
             user_input = caster(raw_user_input)
         except ValueError:
