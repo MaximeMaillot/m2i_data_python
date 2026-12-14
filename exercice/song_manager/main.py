@@ -16,17 +16,17 @@ def ask_song_details(nullable: bool = False) -> dict:
     title = ask_user_input(
         "Titre de la chanson : ", validators=[str_validator], nullable=nullable
     )
-    if title:
+    if title is not None:
         song["title"] = title
     artist = ask_user_input(
         "Artiste de la chanson : ", validators=[str_validator], nullable=nullable
     )
-    if artist:
+    if artist is not None:
         song["artist"] = artist
     category = ask_user_input(
         "Catégorie de la chanson : ", validators=[str_validator], nullable=nullable
     )
-    if category:
+    if category is not None:
         song["category"] = category
     score = ask_user_input(
         "Score de la chanson (sur 5) : ",
@@ -34,7 +34,7 @@ def ask_song_details(nullable: bool = False) -> dict:
         validators=[score_validator],
         nullable=nullable,
     )
-    if score:
+    if score is not None:
         song["score"] = score
     return song
 
@@ -118,10 +118,13 @@ def create_menu(songs_file, songs):
 
 ## Test
 def main():
-    file_path = "./exercice/song_manager/datas/songs.json"
+    dir_path = "./exercice/song_manager/datas"
+    file_path = f"{dir_path}/songs.json"
+    if not os.path.exists(dir_path):
+        os.makedirs(dir_path)
     if not os.path.exists(file_path):
         with open(file_path, "w", newline="") as file:
-            file.write("[]")
+            json.dump([], file, indent=4)
     with open(file_path, "r", encoding="UTF-8") as file:
         songs = json.load(file)
     menu = create_menu(file_path, songs)
