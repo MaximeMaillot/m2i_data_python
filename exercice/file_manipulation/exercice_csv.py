@@ -12,16 +12,18 @@ def lire_employes(chemin):
     """1. Retourner une liste de dictionnaires, avec id et salaire en int."""
     with open(get_relative_path(chemin), "r", encoding="UTF-8") as file:
         employes = list(csv.DictReader(file, delimiter=","))
+        map(lambda x: x | {"id": int(x["id"]), "salaire": int(x["salaire"])}, employes)
     return employes
 
 
 def filtrer_par_ville(employes, ville):
     """2. Retourner les employés de la ville donnée."""
-    filtered_employes = []
-    for employe in employes:
-        if employe["ville"] == ville:
-            filtered_employes.append(ville)
-    return filtered_employes
+    filtered_employes = filter(lambda employe: employe["ville"] == ville, employes)
+    # filtered_employes = []
+    # for employe in employes:
+    #     if employe["ville"] == ville:
+    #         filtered_employes.append(ville)
+    return list(filtered_employes)
 
 
 def salaire_moyen_par_service(employes):
@@ -63,20 +65,12 @@ def ecrire_employes(chemin, employes):
     with open(get_relative_path(chemin), "w", newline="", encoding="UTF-8") as file:
         writer = csv.DictWriter(file, fieldnames=employes[0].keys(), delimiter=",")
         writer.writeheader()
-        for employe in employes:
-            writer.writerow(employe)
+        writer.writerows(employes)
 
 
 def supprimer_employe(employes: list[dict], employe_id):
     """7. Retourner une nouvelle liste sans cet employé."""
-    index = -1
-    for idx, employe in enumerate(employes):
-        if int(employe["id"]) == int(employe_id):
-            index = idx
-            break
-    if index >= 0:
-        employes.pop(index)
-    return employes
+    return [e for e in employes if e["id"] != employe_id]
 
 
 def exporter_pour_excel(chemin, employes: list):
@@ -84,13 +78,12 @@ def exporter_pour_excel(chemin, employes: list):
     sorted_employes = sorted(
         employes, key=lambda employe: int(employe["salaire"]), reverse=True
     )
-    with open(get_relative_path(chemin), "w", newline="", encoding="UTF-8") as file:
+    with open(get_relative_path(chemin), "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(
             file, fieldnames=sorted_employes[0].keys(), delimiter=";"
         )
         writer.writeheader()
-        for employe in sorted_employes:
-            writer.writerow(employe)
+        writer.writerows(sorted_employes)
 
 
 def main():
