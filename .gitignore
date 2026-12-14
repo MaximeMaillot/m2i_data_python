@@ -227,3 +227,4 @@ __marimo__/
 # Custom ignore
 *.pdf
 .vscode
+exercice/file_manipulation/employes_*
