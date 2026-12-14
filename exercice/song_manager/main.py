@@ -13,29 +13,16 @@ def ask_song_details(nullable: bool = False) -> dict:
         lambda x: 0 <= x <= 5, "Le score ne peut être qu'entre 0 et 5."
     )
     song = {}
-    title = ask_user_input(
-        "Titre de la chanson : ", validators=[str_validator], nullable=nullable
+    questions = (
+        ("title", "Titre de la chanson : ", str, [str_validator]),
+        ("artist", "Artiste de la chanson : ", str, [str_validator]),
+        ("category", "Catégorie de la chanson : ", str, [str_validator]),
+        ("score", "Score de la chanson (sur 5) : ", float, [score_validator]),
     )
-    if title is not None:
-        song["title"] = title
-    artist = ask_user_input(
-        "Artiste de la chanson : ", validators=[str_validator], nullable=nullable
-    )
-    if artist is not None:
-        song["artist"] = artist
-    category = ask_user_input(
-        "Catégorie de la chanson : ", validators=[str_validator], nullable=nullable
-    )
-    if category is not None:
-        song["category"] = category
-    score = ask_user_input(
-        "Score de la chanson (sur 5) : ",
-        float,
-        validators=[score_validator],
-        nullable=nullable,
-    )
-    if score is not None:
-        song["score"] = score
+    for key, prompt, caster, validators in questions:
+        value = ask_user_input(prompt, caster, validators=validators, nullable=nullable)
+        if value is not None:
+            song[key] = value
     return song
 
 
