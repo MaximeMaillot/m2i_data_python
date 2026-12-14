@@ -28,7 +28,7 @@ def ask_song_details(nullable: bool = False) -> dict:
 
 def ask_index(songs: list[dict]) -> int:
     return ask_user_input(
-        "Entrez l'index de la chanson que vous souhaitez modifier : ",
+        "Entrez l'index de la chanson : ",
         int,
         [Validator(lambda x: x >= 0 and x < len(songs), "Entrez un index existant")],
     )
@@ -76,11 +76,7 @@ def delete_song_menu(songs: list[dict]) -> None:
     if len(songs) == 0:
         print("No songs")
         return
-    index = ask_user_input(
-        "Entrez l'index de la chanson que vous souhaitez supprimer : ",
-        int,
-        [Validator(lambda x: x >= 0 and x < len(songs), "Entrez un index existant")],
-    )
+    index = ask_index(songs)
     delete_song(songs, index)
 
 
@@ -110,7 +106,7 @@ def main() -> None:
     if not os.path.exists(dir_path):
         os.makedirs(dir_path)
     if not os.path.exists(file_path):
-        with open(file_path, "w", newline="") as file:
+        with open(file_path, "w", newline="", encoding="UTF-8") as file:
             json.dump([], file, indent=4)
     with open(file_path, "r", encoding="UTF-8") as file:
         songs: list[dict] = json.load(file)
