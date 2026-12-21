@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python — Programmation orientée objet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf9f5; --card:#ffffff; --ink:#191714; --ink-soft:#3c3833;
+  --muted:#6f695f; --faint:#a39c8f; --line:#e6e0d4;
+  --accent:#1f5fa8; --accent-soft:#eaf1fa; --ochre:#b5621f; --ochre-soft:#fbf0e6;
+  --teal:#0f8f7f; --code-bg:#161a1f; --code-ink:#eef2f6;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Fraunces','Newsreader',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#eceae4;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.deck{position:fixed;inset:0}
+.stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;
+  background:var(--paper);border-radius:16px;overflow:hidden;
+  box-shadow:0 40px 120px -30px rgba(30,25,15,.35),0 0 0 1px var(--line)}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:256px 1fr;
+  opacity:0;visibility:hidden;transition:opacity .38s ease,transform .38s ease;transform:translateY(12px)}
+.slide.active{opacity:1;visibility:visible;transform:none}
+
+/* rail éditorial */
+.rail{padding:96px 0 96px 72px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;font-family:var(--mono);position:relative}
+.rail .r-chap{font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+.rail .r-sec{margin-top:18px;font-size:17px;line-height:1.5;color:var(--muted);letter-spacing:.02em;overflow-wrap:anywhere}
+.rail .r-folio{margin-top:auto;font-size:22px;color:var(--faint);letter-spacing:.1em}
+.rail .r-folio b{color:var(--ink);font-size:26px}
+.main{padding:76px 118px 76px 88px;display:flex;flex-direction:column;position:relative}
+.grow{flex:1}
+
+/* typographie */
+.h{font-family:var(--serif);font-size:58px;line-height:1.05;font-weight:600;letter-spacing:-.015em;margin-bottom:22px}
+.h-cover{font-family:var(--serif);font-size:150px;line-height:0.95;font-weight:600;letter-spacing:-.03em}
+.h-day{font-family:var(--serif);font-size:104px;line-height:1.0;font-weight:600;letter-spacing:-.025em}
+.lead{font-size:30px;line-height:1.45;color:var(--muted)}
+.prose p{font-size:30px;line-height:1.6;color:var(--ink-soft);margin-bottom:26px;max-width:1250px}
+.prose p:last-child{margin-bottom:0}
+.prose.tight p{font-size:25px;margin-bottom:14px}
+.prose b{color:var(--ink);font-weight:600}
+.prose code,ul.clean code,.panel code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);
+  color:#17457c;border-radius:7px;padding:2px 9px}
+
+ul.clean{list-style:none;display:flex;flex-direction:column;gap:26px}
+ul.clean li{font-size:30px;line-height:1.42;color:var(--ink-soft);position:relative;padding-left:46px}
+ul.clean li::before{content:"";position:absolute;left:6px;top:15px;width:14px;height:14px;border-radius:4px;background:var(--accent)}
+ul.clean li b{color:var(--ink);font-weight:600}
+ul.ex li{font-size:31px}
+
+/* code + sortie (taille ajustée par --k, calculé par le script d'auto-ajustement) */
+.code{background:var(--code-bg);border-radius:14px;padding:26px 34px;box-shadow:0 20px 45px -22px rgba(15,20,30,.55);max-width:1180px}
+.code pre{font-family:var(--mono);font-size:calc(23px * var(--k,1));line-height:1.5;color:var(--code-ink);white-space:pre;overflow-x:auto}
+.code .k{color:#ff9d7a}.code .b{color:#7fd7ff}.code .s{color:#a8e6a3}.code .num{color:#ffd479}
+.code .c{color:#8291a3;font-style:italic}
+.out{margin-top:14px;background:#0f2a17;border:1px solid #1c4630;border-radius:12px;padding:15px 26px;max-width:1180px}
+.out-lbl{font-family:var(--mono);font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:#5fd08a}
+.out pre{font-family:var(--mono);font-size:calc(20px * var(--k,1));line-height:1.48;color:#d8f3e0;white-space:pre;margin-top:7px;overflow-x:auto}
+.note-line{margin-top:18px;font-size:26px;color:var(--muted);font-style:italic}
+
+/* split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.split-r .code pre{font-size:calc(22px * var(--k,1))}
+.panel{font-size:27px;line-height:1.55;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:38px 42px}
+
+/* compare */
+.cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:54px}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:42px 46px}
+.cmp h3{font-family:var(--serif);font-size:36px;font-weight:600;margin-bottom:26px;display:flex;align-items:baseline;gap:14px}
+.cmp-mark{font-family:var(--mono);font-size:30px}
+.cmp-a{border-top:5px solid var(--accent)} .cmp-b{border-top:5px solid var(--teal)}
+.cmp-a .cmp-mark{color:var(--accent)} .cmp-b .cmp-mark{color:var(--teal)}
+.cmp ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+.cmp ul li{font-size:26px;line-height:1.4;color:var(--ink-soft);position:relative;padding-left:30px}
+.cmp ul li::before{content:"—";position:absolute;left:0;color:var(--faint)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:26px}
+.tbl th{font-family:var(--sans);font-weight:600;text-align:left;font-size:21px;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted);padding:0 26px 16px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:19px 26px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+.tbl td code{font-family:var(--mono);font-size:23px;color:#17457c}
+
+/* steps */
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:88px 1fr;gap:30px;align-items:start}
+.step-k{font-family:var(--mono);font-size:30px;color:var(--accent);padding-top:2px}
+.step-b h4{font-size:30px;font-weight:600;margin-bottom:8px}
+.step-b p{font-size:26px;line-height:1.45;color:var(--muted)}
+.step-arrow{font-size:26px;color:var(--faint);padding:6px 0 6px 155px}
+
+/* glossaire */
+.gloss{display:flex;flex-direction:column;gap:0}
+.gl{display:grid;grid-template-columns:300px 1fr;gap:34px;padding:19px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.gl dt{font-family:var(--mono);font-size:25px;color:var(--accent);font-weight:500}
+.gl dd{font-size:26px;line-height:1.42;color:var(--ink-soft)}
+
+/* mémo */
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.memo-col h4{font-family:var(--serif);font-size:32px;font-weight:600;margin-bottom:20px;color:var(--ink)}
+.memo-col ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.memo-col li{font-family:var(--mono);font-size:21px;line-height:1.4;color:var(--ink-soft);padding-left:20px;position:relative}
+.memo-col li::before{content:"·";position:absolute;left:2px;color:var(--accent)}
+
+/* note */
+.note{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 200px;gap:36px}
+.note-big{font-family:var(--serif);font-size:86px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.note-sub{font-size:34px;color:var(--muted);line-height:1.45;max-width:1350px}
+
+/* exercice */
+.ex-tag{align-self:flex-start;font-family:var(--mono);font-size:20px;letter-spacing:.24em;text-transform:uppercase;
+  color:#fff;background:var(--ochre);padding:9px 20px;border-radius:999px;margin-bottom:26px}
+.hint-line{margin-top:32px;font-size:25px;color:var(--muted);font-style:italic}
+
+/* recap */
+.recap{display:flex;flex-direction:column}
+.recap-row{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:baseline;padding:23px 0;border-bottom:1px solid var(--line)}
+.recap-row .rk{font-family:var(--mono);font-size:27px;color:var(--accent)}
+.recap-row .rv{font-size:28px;color:var(--ink-soft)}
+
+/* cover */
+.cover{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 200px}
+.cover-rule{width:110px;height:6px;background:var(--accent);border-radius:3px;margin-bottom:44px}
+.eyebrow{font-family:var(--mono);font-size:23px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.cover-sub{font-size:37px;line-height:1.4;color:var(--muted);max-width:1320px;margin-top:44px}
+.cover-meta{margin-top:64px;font-family:var(--mono);font-size:22px;color:var(--faint);letter-spacing:.05em}
+
+/* day */
+.day{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 200px}
+.day-badge{align-self:flex-start;font-family:var(--mono);font-size:22px;letter-spacing:.3em;text-transform:uppercase;
+  color:#fff;background:var(--accent);padding:11px 24px;border-radius:999px;margin-bottom:34px}
+.day-sub{font-size:32px;color:var(--muted);margin-top:26px;max-width:1200px;line-height:1.45}
+.day-plan{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;gap:18px 60px;list-style:none}
+.day-plan li{display:flex;gap:22px;align-items:baseline;font-size:28px;color:var(--ink-soft)}
+.di-n{font-family:var(--mono);font-size:22px;color:var(--accent);flex:none}
+
+@media (prefers-reduced-motion:reduce){.slide{transition:opacity .01s;transform:none}}
+@media print{
+  body{overflow:visible;background:#fff}
+  .deck{position:static}.stage{position:static;transform:none;width:1920px;height:auto;overflow:visible;border-radius:0;box-shadow:none;display:block}
+  .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;break-after:page;height:1080px;display:grid;grid-template-columns:256px 1fr;overflow:hidden}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  @page{size:1920px 1080px;margin:0}
+}
+
+.o-text{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:60px;align-items:center}
+.o-text.solo{grid-template-columns:minmax(0,1fr)}
+.o-text p{font-size:calc(29px * var(--k,1));line-height:1.6;color:var(--ink-soft);margin-bottom:26px;max-width:1300px}
+.o-text p:last-child{margin-bottom:0}
+.o-aside{background:var(--card);border:1px solid var(--line);border-top:7px solid var(--teal);border-radius:16px;padding:36px 38px}
+.o-aside h3{font:600 32px var(--serif);margin-bottom:18px}
+.o-aside p{font-size:25px;margin:0}
+.o-steps.with-code{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:44px;align-items:center}
+.o-steps ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:18px}
+.o-steps li{counter-increment:s;display:flex;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 26px}
+.o-steps li::before{content:counter(s);flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 21px var(--mono)}
+.o-steps h4{font-size:calc(25px * var(--k,1));margin-bottom:4px}
+.o-steps p{font-size:calc(22px * var(--k,1));line-height:1.45;color:var(--ink-soft)}
+.o-main{height:1080px;min-width:0;padding:62px 90px 50px 76px;gap:26px}
+.o-h{font:600 56px/1.08 var(--serif);letter-spacing:-.015em}
+.o-lead{font-size:27px;line-height:1.45;color:var(--muted);margin-top:12px}
+.o-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.o-main b{font-weight:600;color:var(--ink)}
+.o-main code,.o-section code{font-family:var(--mono);font-size:.87em;background:var(--accent-soft);color:#17457c;border-radius:6px;padding:1px 7px}
+.o-split{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:40px;align-items:center}
+.o-split.wide{grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:34px}
+.o-points{list-style:none;display:flex;flex-direction:column;gap:26px}
+.o-points li{border-left:4px solid var(--accent);padding-left:20px}
+.o-points li>b{display:block;font-size:26px;margin-bottom:5px}
+.o-points li>span{display:block;font-size:22px;line-height:1.48;color:var(--ink-soft)}
+.o-run{min-width:0}
+.o-main .code,.o-main .out{max-width:none}
+.o-main .code{padding:22px 28px}
+.o-main .code pre{font-size:calc(21px * var(--k,1));line-height:1.45;overflow:visible}
+.o-main .out{margin-top:12px;padding:12px 28px}
+.o-main .out pre{font-size:calc(19px * var(--k,1));line-height:1.42;overflow:visible}
+.o-call{display:flex;gap:24px;align-items:baseline;background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:12px;padding:18px 26px}
+.o-call>b{flex:none;width:130px;font:700 17px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.o-call p{font-size:23px;line-height:1.45;color:var(--ink-soft)}
+.o-call.piege{background:var(--ochre-soft);border-color:var(--ochre)}.o-call.piege>b{color:var(--ochre)}
+.o-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.o-card{background:var(--card);border:1px solid var(--line);border-top:7px solid var(--accent);border-radius:16px;padding:40px}
+.o-card>span{font:700 18px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.o-card h3{font:600 40px var(--serif);margin:14px 0 18px}
+.o-card p{font-size:26px;line-height:1.5;color:var(--ink-soft)}
+.o-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:calc(25px * var(--k,1))}
+.o-tbl th{text-align:left;font:700 17px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:18px 26px}
+.o-tbl td{padding:16px 26px;border-top:1px solid var(--line);color:var(--ink-soft);line-height:1.4}
+.o-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;align-items:stretch}
+.o-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.o-side h3{font:600 32px var(--serif);border-bottom:5px solid var(--ochre);padding-bottom:10px}
+.o-side.b h3{border-color:var(--teal)}
+.o-side .code pre{font-size:calc(20px * var(--k,1))}
+.o-side ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.o-side li{font-size:23px;line-height:1.4;color:var(--ink-soft)}
+.o-side li::before{content:"→ ";color:var(--faint)}
+.o-diagram{flex:1;min-height:0;display:flex}.o-diagram svg{width:100%;height:100%}
+.o-meta{display:flex;align-items:center;gap:20px;font:500 20px var(--mono);color:var(--muted)}
+.o-meta>span{background:var(--ochre);color:#fff;border-radius:99px;padding:8px 20px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.o-tasks{counter-reset:t;list-style:none;display:flex;flex-direction:column;gap:18px}
+.o-tasks li{counter-increment:t;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 30px;font-size:27px;line-height:1.45;color:var(--ink-soft)}
+.o-tasks li::before{content:counter(t) "  ";font:700 23px var(--mono);color:var(--ochre);white-space:pre}
+.o-check{margin-top:26px;font-size:25px;color:var(--ink-soft)}
+.o-quiz{counter-reset:q;list-style:none;display:flex;flex-direction:column;gap:18px}
+.o-quiz li{counter-increment:q;border-bottom:1px solid var(--line);padding:0 0 18px 74px;position:relative}
+.o-quiz li::before{content:"Q" counter(q);position:absolute;left:0;top:2px;font:700 24px var(--mono);color:var(--accent)}
+.o-quiz p{font-size:28px;line-height:1.4}
+.o-quiz.solved p{font-size:23px;color:var(--muted);margin-bottom:4px}
+.o-quiz li>div{font-size:26px;line-height:1.4}
+.o-section{grid-column:1 / -1;height:1080px;display:flex;align-items:center;gap:90px;padding:0 150px;background:#141a22;color:#fff;--tone:#6fb0f5}
+.o-num{font:600 310px/1 var(--serif);color:var(--tone)}
+.o-eyebrow{font:700 20px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--tone)}
+.o-section h2{font:600 86px/1.08 var(--serif);margin:22px 0}
+.o-q{font-size:33px;line-height:1.45;color:#b9c4d4;max-width:1000px}
+.o-section ul{list-style:none;margin-top:46px;border-top:1px solid #334055;padding-top:14px}
+.o-section li{font-size:28px;margin-top:18px}.o-section li::before{content:"→ ";color:var(--tone)}
+</style></head>
+<body><div class="deck" id="deck"><div class="stage" id="stage">
+<section class="slide" id="s1" data-type="o_section"><div class="o-section"><div class="o-num">01</div><div><div class="o-eyebrow">Programmation orientée objet · Module 1</div><h2>Penser objet</h2><p class="o-q">Qu'est-ce qu'un objet, et pourquoi en créer ?</p><ul><li>expliquer ce que sont une classe et un objet</li><li>repérer les attributs et les méthodes d'une chose</li></ul></div></div></section><section class="slide" id="s2" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>002</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Jusqu'ici, vous avez écrit ceci</h2></header><div class="o-body"><div class="o-text"><div><p>Depuis le début de la formation, un programme contient d'un côté des <b>données</b> (des variables, des listes, des dictionnaires) et de l'autre des <b>fonctions</b> qui travaillent sur ces données.</p><p>Pour un petit script, c'est parfait. Mais imaginez une banque : mille comptes, et des dizaines de fonctions pour déposer, retirer, afficher… Comment savoir quelle fonction va avec quelle donnée ? Qui empêche d'utiliser une fonction de compte sur un dictionnaire de client ?</p><p>La <b>programmation orientée objet</b> répond à cette question : on range ensemble les données et les fonctions qui vont avec. Cet ensemble s'appelle un <b>objet</b>.</p></div><div class="o-aside"><h3>En une phrase</h3><p>Un objet, c'est une chose qui <b>sait</b> des informations et qui <b>sait faire</b> des actions.</p></div></div></div></div></section><section class="slide" id="s3" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>003</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les objets autour de vous</h2></header><div class="o-body"><div class="o-text"><div><p>Prenez un <b>téléphone</b>. Il a des informations : une marque, une couleur, un niveau de batterie. Il a des actions : appeler, photographier, s'éteindre.</p><p>Ses informations changent (la batterie baisse) et ses actions les modifient (appeler consomme de la batterie). Les deux sont liées : c'est pour cela qu'on les met dans le même objet.</p><p>Votre voisin a peut-être le même modèle. Ce sont pourtant <b>deux téléphones différents</b> : éteindre le vôtre n'éteint pas le sien.</p></div><div class="o-aside"><h3>Vocabulaire</h3><p>Les informations s'appellent des <b>attributs</b>.<br>Les actions s'appellent des <b>méthodes</b>.</p></div></div></div></div></section><section class="slide" id="s4" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>004</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">La classe et l'objet</h2></header><div class="o-body"><div class="o-text"><div><p>Avant de fabriquer des téléphones, un ingénieur dessine un <b>plan</b>. Le plan dit : « chaque téléphone aura une marque et une batterie, et saura appeler ». Le plan n'est pas un téléphone : on ne peut pas appeler avec un dessin.</p><p>En Python, ce plan s'appelle une <b>classe</b>. Chaque téléphone fabriqué avec le plan s'appelle un <b>objet</b>, ou une <b>instance</b> de la classe. Les deux mots veulent dire la même chose.</p><p>On écrit la classe <b>une seule fois</b>, puis on crée autant d'objets qu'on veut. Chacun a ses propres valeurs.</p></div><div class="o-aside"><h3>Image à garder</h3><p>Le moule à gâteau est la classe. Les gâteaux sont les objets.</p></div></div></div></div></section><section class="slide" id="s5" data-type="o_diagram"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>005</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une classe, plusieurs objets</h2><p class="o-lead">À gauche, le plan d'un compte bancaire. À droite, deux comptes fabriqués avec ce plan.</p></header><div class="o-body"><div class="o-diagram"><svg viewBox="0 0 1580 640" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><rect x="60" y="150" width="440" height="240" rx="14" fill="#ffffff" stroke="#1f5fa8" stroke-width="3"/><text x="280.0" y="195" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#1f5fa8">class Compte</text><line x1="60" y1="218" x2="500" y2="218" stroke="#1f5fa8" stroke-width="2"/><text x="84" y="258" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">titulaire</text><text x="84" y="296" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">solde</text><text x="84" y="334" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">deposer(montant)</text><text x="84" y="372" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">retirer(montant)</text><text x="280" y="120" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="28" font-weight="600" fill="#1f5fa8">le plan (écrit une fois)</text><rect x="1000" y="60" width="480" height="164" rx="14" fill="#e4f4f0" stroke="#0d8272" stroke-width="3"/><text x="1240.0" y="105" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#0d8272">compte_sara</text><line x1="1000" y1="128" x2="1480" y2="128" stroke="#0d8272" stroke-width="2"/><text x="1024" y="168" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">titulaire = 'Sara'</text><text x="1024" y="206" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">solde     = 100</text><rect x="1000" y="380" width="480" height="164" rx="14" fill="#e4f4f0" stroke="#0d8272" stroke-width="3"/><text x="1240.0" y="425" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#0d8272">compte_omar</text><line x1="1000" y1="448" x2="1480" y2="448" stroke="#0d8272" stroke-width="2"/><text x="1024" y="488" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">titulaire = 'Omar'</text><text x="1024" y="526" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">solde     = 0</text><line x1="510" y1="250" x2="990" y2="140" stroke="#1f5fa8" stroke-width="3.5"/><polygon points="-20,-11 0,0 -20,11" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="3" transform="translate(990,140) rotate(-12.907408671265838)"/><line x1="510" y1="300" x2="990" y2="460" stroke="#1f5fa8" stroke-width="3.5"/><polygon points="-20,-11 0,0 -20,11" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="3" transform="translate(990,460) rotate(18.43494882292201)"/><text x="740" y="160" text-anchor="middle" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="26" font-weight="400" fill="#1f5fa8">Compte("Sara", 100)</text><text x="740" y="440" text-anchor="middle" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="26" font-weight="400" fill="#1f5fa8">Compte("Omar")</text><text x="1240" y="340" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="28" font-weight="600" fill="#0d8272">les objets : chacun son état</text></svg></div></div></div></section><section class="slide" id="s6" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>006</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Trouver la classe, les attributs, les méthodes</h2><p class="o-lead">La méthode : on lit le besoin et on souligne les noms et les verbes.</p></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Classe (le plan)</th><th>Objets (des exemplaires)</th><th>Attributs (ce qu'il sait)</th><th>Méthodes (ce qu'il fait)</th></tr></thead><tbody><tr><td>Compte</td><td>le compte de Sara, celui d'Omar</td><td>titulaire, solde</td><td>déposer, retirer</td></tr><tr><td>Livre</td><td>« Dune », « Emma »</td><td>titre, auteur, pages</td><td>ouvrir, résumer</td></tr><tr><td>Chien</td><td>Rex, Bella</td><td>nom, âge</td><td>aboyer, vieillir</td></tr><tr><td>Voiture</td><td>la vôtre, la mienne</td><td>marque, vitesse</td><td>rouler, freiner</td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Un <b>nom</b> (compte, livre) donne une classe. Une <b>information</b> donne un attribut. Un <b>verbe</b> donne une méthode.</p></aside></div></section><section class="slide" id="s7" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>007</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Vous utilisez déjà des objets</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Un texte est un objet</b><span>Il contient des lettres et sait se mettre en majuscules.</span></li><li><b>Une liste est un objet</b><span>Elle contient des valeurs et sait en ajouter.</span></li><li><b>Le point</b><span><code>objet.action()</code> : on demande à l'objet de faire quelque chose.</span></li><li><b>class</b><span><code>type()</code> affiche la classe de l'objet : <code>str</code>, <code>list</code>.</span></li></ul><div class="o-run"><div class="code"><pre>prenom = <span class="s">&quot;sara&quot;</span>
+notes = [<span class="num">12</span>, <span class="num">17</span>]
+
+<span class="b">print</span>(prenom.upper())      <span class="c"># une action du texte</span>
+notes.append(<span class="num">9</span>)            <span class="c"># une action de la liste</span>
+<span class="b">print</span>(notes)
+
+<span class="b">print</span>(<span class="b">type</span>(prenom))
+<span class="b">print</span>(<span class="b">type</span>(notes))</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>SARA
+[12, 17, 9]
+&lt;class &#x27;str&#x27;&gt;
+&lt;class &#x27;list&#x27;&gt;</pre></div></div></div></div></div></section><section class="slide" id="s8" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Penser objet</div><div class="r-folio"><b>008</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ce que vous allez apprendre à faire</h2></header><div class="o-body"><div class="o-text solo"><div><p>Les classes <code>str</code> et <code>list</code> ont été écrites par les créateurs de Python. Elles décrivent des choses très générales : du texte, une suite de valeurs.</p><p>Votre programme, lui, parle de comptes, d'élèves, de commandes. Python ne les connaît pas. Vous allez donc <b>écrire vos propres classes</b>, et les utiliser exactement comme <code>str</code> ou <code>list</code> : créer un objet, puis écrire <code>objet.action()</code>.</p><p>On n'écrit pas encore de code de classe : le module suivant le fait <b>ligne par ligne</b>.</p></div></div></div></div></section><section class="slide" id="s9" data-type="o_section"><div class="o-section"><div class="o-num">02</div><div><div class="o-eyebrow">Programmation orientée objet · Module 2</div><h2>Écrire ses premières classes</h2><p class="o-q">Comment écrire un plan et fabriquer des objets ?</p><ul><li>écrire une classe ligne par ligne</li><li>comprendre __init__ et self</li><li>ajouter des méthodes</li></ul></div></div></section><section class="slide" id="s10" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>010</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">La plus petite classe possible</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>class Chien:</b><span>Le mot <code>class</code> annonce un nouveau plan, appelé Chien. Majuscule au début, deux-points à la fin.</span></li><li><b>La phrase entre guillemets</b><span>Elle décrit la classe. Pour l'instant le plan ne contient rien d'autre.</span></li><li><b>rex = Chien()</b><span>Les parenthèses <b>fabriquent</b> un objet. <code>rex</code> est le nom qu'on lui donne.</span></li><li><b>rex.nom = "Rex"</b><span>On ajoute une information à cet objet, après sa création : c'est un <b>attribut dynamique</b>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Chien:
+    <span class="s">&quot;&quot;&quot;Le plan d&#x27;un chien.&quot;&quot;&quot;</span>
+
+rex = Chien()
+rex.nom = <span class="s">&quot;Rex&quot;</span>
+rex.age = <span class="num">3</span>
+
+<span class="b">print</span>(rex.nom, <span class="s">&quot;a&quot;</span>, rex.age, <span class="s">&quot;ans&quot;</span>)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Rex a 3 ans</pre></div></div></div></div><aside class="o-call piege"><b>Piège</b><p>Un attribut dynamique n'existe que sur <b>cet</b> objet : un autre chien n'aurait pas de <code>nom</code>. Et une faute de frappe (<code>rex.nmo</code>) en crée un nouveau, sans erreur.</p></aside></div></section><section class="slide" id="s11" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>011</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Le problème : remplir chaque objet à la main</h2></header><div class="o-body"><div class="o-text"><div><p>Avec la classe précédente, il faut écrire <code>rex.nom</code>, puis <code>rex.age</code>, pour chaque chien. Avec cent chiens, c'est long, et on finit par en oublier un.</p><p>On voudrait dire, au moment de la fabrication : « crée un chien qui s'appelle Rex et qui a 3 ans ». C'est-à-dire écrire <code>Chien("Rex", 3)</code>.</p><p>Pour cela, on ajoute dans la classe une fonction spéciale nommée <code>__init__</code> (deux tirets bas avant et après). Python l'exécute <b>tout seul</b> à chaque fabrication.</p></div><div class="o-aside"><h3>À retenir</h3><p><code>init</code> vient d'<i>initialiser</i> : donner à l'objet ses premières valeurs.</p></div></div></div></div></section><section class="slide" id="s12" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>012</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">La classe avec __init__</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>def __init__</b><span>Une fonction écrite <b>dans</b> la classe (elle est décalée vers la droite).</span></li><li><b>(self, nom, age)</b><span>Elle reçoit l'objet en cours de fabrication, puis vos valeurs.</span></li><li><b>self.nom = nom</b><span>« Range dans l'objet, sous le nom <code>nom</code>, la valeur reçue. »</span></li><li><b>Chien("Rex", 3)</b><span>Deux valeurs à donner : <code>self</code> est fourni par Python.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Chien:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, age):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.age = age
+
+rex = Chien(<span class="s">&quot;Rex&quot;</span>, <span class="num">3</span>)
+bella = Chien(<span class="s">&quot;Bella&quot;</span>, <span class="num">5</span>)
+
+<span class="b">print</span>(rex.nom, rex.age)
+<span class="b">print</span>(bella.nom, bella.age)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Rex 3
+Bella 5</pre></div></div></div></div></div></section><section class="slide" id="s13" data-type="o_steps"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>013</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ce que Python fait quand il lit Chien("Rex", 3)</h2></header><div class="o-body"><div class="o-steps with-code"><div class="code"><pre><span class="k">class</span> Chien:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, age):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.age = age
+
+rex = Chien(<span class="s">&quot;Rex&quot;</span>, <span class="num">3</span>)</pre></div><ol><li><div><h4>Il fabrique un objet vide</h4><p>Un nouveau chien, sans aucune information.</p></div></li><li><div><h4>Il appelle __init__</h4><p><code>self</code> désigne cet objet vide, <code>nom</code> vaut <code>"Rex"</code>, <code>age</code> vaut 3.</p></div></li><li><div><h4>self.nom = nom</h4><p>L'objet reçoit son attribut <code>nom</code>.</p></div></li><li><div><h4>self.age = age</h4><p>L'objet reçoit son attribut <code>age</code>.</p></div></li><li><div><h4>Il donne un nom à l'objet</h4><p><code>rex</code> désigne maintenant ce chien rempli.</p></div></li></ol></div></div></div></section><section class="slide" id="s14" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>014</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">self, expliqué simplement</h2></header><div class="o-body"><div class="o-text"><div><p>La classe est écrite une seule fois, mais elle sert à tous les objets. À l'intérieur, il faut donc un mot pour dire « <b>l'objet dont on s'occupe en ce moment</b> ». Ce mot est <code>self</code> (« soi-même »).</p><p>Quand on fabrique Rex, <code>self</code> est Rex. Quand on fabrique Bella, <code>self</code> est Bella. La même ligne <code>self.nom = nom</code> remplit donc deux objets différents.</p><p><code>nom</code> et <code>self.nom</code> ne sont pas la même chose : <code>nom</code> est la valeur reçue, elle disparaît à la fin de la fonction. <code>self.nom</code> reste dans l'objet.</p></div><div class="o-aside"><h3>Dans un formulaire</h3><p>« Mon nom est… » : « mon » désigne celui qui remplit la feuille. <code>self</code> joue ce rôle.</p></div></div></div></div></section><section class="slide" id="s15" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>015</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ajouter une action : une méthode</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Une méthode</b><span>Une fonction écrite dans la classe. Son premier paramètre est <code>self</code>.</span></li><li><b>rex.aboyer()</b><span>Python appelle <code>aboyer</code> avec <code>self</code> égal à <code>rex</code>.</span></li><li><b>self.nom</b><span>La méthode lit les informations de <b>son</b> objet.</span></li><li><b>Parenthèses vides</b><span><code>self</code> ne s'écrit pas à l'appel.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Chien:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom):
+        <span class="k">self</span>.nom = nom
+
+    <span class="k">def</span> aboyer(<span class="k">self</span>):
+        <span class="b">print</span>(<span class="k">self</span>.nom, <span class="s">&quot;dit Wouf&quot;</span>)
+
+rex = Chien(<span class="s">&quot;Rex&quot;</span>)
+bella = Chien(<span class="s">&quot;Bella&quot;</span>)
+
+rex.aboyer()
+bella.aboyer()</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Rex dit Wouf
+Bella dit Wouf</pre></div></div></div></div></div></section><section class="slide" id="s16" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>016</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une méthode qui modifie l'objet</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>deposer(10)</b><span><code>montant</code> vaut 10, <code>self</code> vaut <code>a</code>.</span></li><li><b>self.solde = ...</b><span>Ancien solde plus montant : la nouvelle valeur reste dans l'objet.</span></li><li><b>Indépendants</b><span>Le compte <code>b</code> n'a pas bougé.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+
+    <span class="k">def</span> deposer(<span class="k">self</span>, montant):
+        <span class="k">self</span>.solde = <span class="k">self</span>.solde + montant
+
+a = Compte(<span class="num">100</span>)
+b = Compte(<span class="num">500</span>)
+
+a.deposer(<span class="num">10</span>)
+<span class="b">print</span>(a.solde)
+<span class="b">print</span>(b.solde)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>110
+500</pre></div></div></div></div></div></section><section class="slide" id="s17" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>017</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les erreurs que vous allez rencontrer</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Python affiche</th><th>Ce qui s'est passé</th><th>Comment corriger</th></tr></thead><tbody><tr><td><code>TypeError: Chien.aboyer() takes 0 positional arguments but 1 was given</code></td><td><code>self</code> oublié dans la méthode.</td><td>Écrire <code>def aboyer(self):</code></td></tr><tr><td><code>TypeError: Chien.__init__() missing 1 required positional argument: 'nom'</code></td><td>Une valeur manque à la création.</td><td>Écrire <code>Chien("Rex")</code></td></tr><tr><td><code>AttributeError: 'Chien' object has no attribute 'nom'</code></td><td><code>self.</code> oublié : rien n'a été rangé.</td><td>Écrire <code>self.nom = nom</code></td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Lisez toujours la <b>dernière ligne</b> du message : elle dit ce qui ne va pas.</p></aside></div></section><section class="slide" id="s18" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>018</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>40 min</div><header><h2 class="o-h">Atelier 1 : mes premières classes</h2></header><div class="o-body"><ol class="o-tasks"><li>Créez une classe <code>Livre</code> avec un titre et un auteur.</li><li>Transformez un dictionnaire en classe <code>Joueur</code>.</li><li>Créez une classe <code>Chien</code> avec une méthode <code>vieillir()</code>.</li></ol><p class="o-check"><b>Réussi si</b> vous savez montrer dans votre code la classe, les objets, les attributs et les méthodes.</p></div></div></section><section class="slide" id="s19" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>019</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une méthode qui donne une réponse : return</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>return</b><span>La méthode <b>renvoie</b> le résultat à celui qui l'appelle.</span></li><li><b>surface = ...</b><span>On peut garder le résultat dans une variable.</span></li><li><b>Calculer avec</b><span>Ce qu'on reçoit est un nombre ordinaire.</span></li><li><b>print ou return ?</b><span><code>print</code> montre à l'écran ; <code>return</code> permet de réutiliser.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Rectangle:
+    <span class="k">def</span> __init__(<span class="k">self</span>, largeur, hauteur):
+        <span class="k">self</span>.largeur = largeur
+        <span class="k">self</span>.hauteur = hauteur
+
+    <span class="k">def</span> aire(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>.largeur * <span class="k">self</span>.hauteur
+
+salon = Rectangle(<span class="num">5</span>, <span class="num">4</span>)
+surface = salon.aire()
+
+<span class="b">print</span>(surface)
+<span class="b">print</span>(salon.aire() * <span class="num">2</span>)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>20
+40</pre></div></div></div></div></div></section><section class="slide" id="s20" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>020</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Deux noms pour un seul objet</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>=</b><span>Ne copie pas l'objet : il lui donne un deuxième nom.</span></li><li><b>Comme un surnom</b><span>Une personne avec deux surnoms reste une seule personne.</span></li><li><b>Conséquence</b><span>Modifier par <code>b</code>, c'est modifier <code>a</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+
+a = Compte(<span class="num">100</span>)
+b = a                  <span class="c"># pas une copie</span>
+
+b.solde = <span class="num">0</span>
+<span class="b">print</span>(a.solde)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>0</pre></div></div></div></div></div></section><section class="slide" id="s21" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>021</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Référence ou valeur ?</h2></header><div class="o-body"><div class="o-text"><div><p>Une variable ne contient pas l'objet : c'est un <b>nom</b> qui le désigne. Une étiquette collée sur une boîte, et non la boîte elle-même.</p><p>Quand on donne un objet à une fonction, Python <b>ne le copie pas</b>. La fonction reçoit le même objet, sous un autre nom. Si elle le modifie, la modification se voit partout.</p><p><b>Une liste ou un objet</b> peut être changé <i>de l'intérieur</i> : <code>courses.append("lait")</code> ou <code>compte.solde = 0</code>. C'est la même chose qu'on modifie, donc on le voit après la fonction.</p><p><b>Un nombre ou un texte</b> ne peut pas être changé de l'intérieur. Écrire <code>age = age + 1</code> fabrique un <b>autre</b> nombre et déplace le nom <code>age</code> dessus. Dans une fonction, seul son nom à elle se déplace : la variable de départ garde l'ancienne valeur.</p></div><div class="o-aside"><h3>À retenir</h3><p>On passe <b>l'objet</b>, pas une copie de l'objet.</p></div></div></div></div></section><section class="slide" id="s22" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>022</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Donner un objet à une fonction</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>vider</b><span>Modifie <b>l'objet</b> : on le voit après la fonction.</span></li><li><b>remplacer</b><span>Le nom <code>compte</code> désigne un autre objet : <code>c</code> ne change pas.</span></li><li><b>La différence</b><span>Modifier un objet n'est pas la même chose que réutiliser un nom.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+
+<span class="k">def</span> vider(compte):
+    compte.solde = <span class="num">0</span>            <span class="c"># modifie l&#x27;objet reçu</span>
+
+<span class="k">def</span> remplacer(compte):
+    compte = Compte(<span class="num">999</span>)        <span class="c"># change seulement le nom local</span>
+
+c = Compte(<span class="num">100</span>)
+remplacer(c)
+<span class="b">print</span>(c.solde)
+vider(c)
+<span class="b">print</span>(c.solde)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>100
+0</pre></div></div></div></div></div></section><section class="slide" id="s23" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>023</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Faire une vraie copie</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>import copy</b><span>Va chercher de quoi copier, fourni avec Python.</span></li><li><b>copy</b><span>Fabrique un second objet : changer <code>b.solde</code> ne touche pas <code>a</code>.</span></li><li><b>Mais</b><span>La liste à l'intérieur reste la même pour <code>a</code> et <code>b</code>.</span></li><li><b>deepcopy</b><span>Copie aussi ce qu'il y a dedans : <code>c</code> est totalement indépendant.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">import</span> copy
+
+<span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+        <span class="k">self</span>.operations = []
+
+a = Compte(<span class="num">100</span>)
+b = copy.copy(a)          <span class="c"># nouvel objet, liste partagée</span>
+c = copy.deepcopy(a)      <span class="c"># tout est copié</span>
+
+b.solde = <span class="num">0</span>
+a.operations.append(<span class="s">&quot;retrait&quot;</span>)
+
+<span class="b">print</span>(a.solde, b.solde)
+<span class="b">print</span>(b.operations)
+<span class="b">print</span>(c.operations)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>100 0
+[&#x27;retrait&#x27;]
+[]</pre></div></div></div></div></div></section><section class="slide" id="s24" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>024</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Copier dans une fonction</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>a</b><span>Ce n'est pas une copie : le retrait reste après la fonction.</span></li><li><b>b.solde = 0</b><span>Change la copie, pas <code>mon_compte</code>.</span></li><li><b>La liste</b><span><code>a</code> et <code>b</code> la partagent ; <code>c</code> a la sienne.</span></li><li><b>En sortant</b><span><code>b</code> et <code>c</code> sont perdus : rien n'est renvoyé.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">import</span> copy
+
+<span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+        <span class="k">self</span>.operations = []
+
+<span class="k">def</span> tester(a):                    <span class="c"># « a » désigne mon_compte</span>
+    b = copy.copy(a)              <span class="c"># nouveau compte, MÊME liste</span>
+    c = copy.deepcopy(a)          <span class="c"># tout est copié</span>
+    b.solde = <span class="num">0</span>
+    a.operations.append(<span class="s">&quot;retrait&quot;</span>)
+    <span class="b">print</span>(b.solde, b.operations, c.operations)
+
+mon_compte = Compte(<span class="num">100</span>)
+tester(mon_compte)
+<span class="b">print</span>(mon_compte.solde, mon_compte.operations)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>0 [&#x27;retrait&#x27;] []
+100 [&#x27;retrait&#x27;]</pre></div></div></div></div></div></section><section class="slide" id="s25" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>025</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une donnée commune à tous les objets</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Attribut de classe</b><span>Écrit sous <code>class</code>, sans <code>self</code> : une seule valeur, partagée.</span></li><li><b>Attribut d'objet</b><span>Écrit avec <code>self.</code> : chacun le sien.</span></li><li><b>Le modifier</b><span>On passe par le nom de la classe : <code>Produit.tva</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Produit:
+    tva = <span class="num">20</span>                    <span class="c"># commune à tous</span>
+
+    <span class="k">def</span> __init__(<span class="k">self</span>, prix):
+        <span class="k">self</span>.prix = prix        <span class="c"># propre à chacun</span>
+
+    <span class="k">def</span> prix_ttc(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>.prix + <span class="k">self</span>.prix * <span class="k">self</span>.tva / <span class="num">100</span>
+
+p = Produit(<span class="num">100</span>)
+q = Produit(<span class="num">50</span>)
+<span class="b">print</span>(p.prix_ttc(), q.prix_ttc())
+
+Produit.tva = <span class="num">10</span>                <span class="c"># change pour tous</span>
+<span class="b">print</span>(p.prix_ttc(), q.prix_ttc())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>120.0 60.0
+110.0 55.0</pre></div></div></div></div></div></section><section class="slide" id="s26" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>026</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Compter les objets créés</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>dernier</b><span>Un compteur commun, rangé dans la classe.</span></li><li><b>À chaque création</b><span><code>__init__</code> ajoute 1 au compteur.</span></li><li><b>numero</b><span>Chaque ticket garde la valeur du moment.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Ticket:
+    dernier = <span class="num">0</span>
+
+    <span class="k">def</span> __init__(<span class="k">self</span>):
+        Ticket.dernier = Ticket.dernier + <span class="num">1</span>
+        <span class="k">self</span>.numero = Ticket.dernier
+
+a = Ticket()
+b = Ticket()
+
+<span class="b">print</span>(a.numero)
+<span class="b">print</span>(b.numero)
+<span class="b">print</span>(Ticket.dernier)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>1
+2
+2</pre></div></div></div></div></div></section><section class="slide" id="s27" data-type="o_compare"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>027</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">L'erreur classique : la liste partagée</h2></header><div class="o-body"><div class="o-compare"><div class="o-side a"><h3>À éviter</h3><div class="code"><pre><span class="k">class</span> Panier:
+    articles = []        <span class="c"># une seule liste !</span>
+
+    <span class="k">def</span> ajouter(<span class="k">self</span>, a):
+        <span class="k">self</span>.articles.append(a)
+
+x = Panier()
+y = Panier()
+x.ajouter(<span class="s">&quot;stylo&quot;</span>)
+<span class="b">print</span>(y.articles)        <span class="c"># [&#x27;stylo&#x27;]</span></pre></div><ul><li>La liste est écrite sous <code>class</code> : les deux paniers ont la même.</li></ul></div><div class="o-side b"><h3>Correct</h3><div class="code"><pre><span class="k">class</span> Panier:
+    <span class="k">def</span> __init__(<span class="k">self</span>):
+        <span class="k">self</span>.articles = []   <span class="c"># une chacun</span>
+
+    <span class="k">def</span> ajouter(<span class="k">self</span>, a):
+        <span class="k">self</span>.articles.append(a)
+
+x = Panier()
+y = Panier()
+x.ajouter(<span class="s">&quot;stylo&quot;</span>)
+<span class="b">print</span>(y.articles)        <span class="c"># []</span></pre></div><ul><li>La liste est créée dans <code>__init__</code> : chacun la sienne.</li></ul></div></div></div><aside class="o-call retenir"><b>À retenir</b><p>Une liste ou un dictionnaire se crée dans <code>__init__</code>.</p></aside></div></section><section class="slide" id="s28" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Écrire ses premières classes</div><div class="r-folio"><b>028</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>40 min</div><header><h2 class="o-h">Atelier 2 : aller plus loin</h2></header><div class="o-body"><ol class="o-tasks"><li>Créez une classe <code>Rectangle</code> avec son aire et son périmètre.</li><li>Créez une classe <code>Etudiant</code> avec sa liste de notes.</li><li>Créez une classe <code>Billet</code> numéroté automatiquement.</li></ol><p class="o-check"><b>Réussi si</b> modifier un objet ne change pas les autres.</p></div></div></section><section class="slide" id="s29" data-type="o_section"><div class="o-section"><div class="o-num">03</div><div><div class="o-eyebrow">Programmation orientée objet · Module 3</div><h2>Les méthodes</h2><p class="o-q">Quelles actions donner à un objet ?</p><ul><li>écrire une méthode qui renvoie une valeur</li><li>découvrir les méthodes de classe et statiques</li></ul></div></div></section><section class="slide" id="s30" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>030</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Qu'est-ce qu'une méthode, exactement ?</h2></header><div class="o-body"><div class="o-text"><div><p>Vous connaissez les <b>fonctions</b> : on leur donne des valeurs, elles font un travail, parfois elles renvoient un résultat. Une <b>méthode</b> est une fonction rangée dans une classe.</p><p>La différence : une méthode travaille sur un objet. C'est pour cela qu'elle reçoit <code>self</code> en premier. Grâce à lui, elle peut lire les attributs de l'objet et les modifier.</p><p>Il existe trois sortes de méthodes. La première, la <b>méthode normale</b>, est celle que vous utilisez depuis le module 2. Les deux autres sont plus rares ; il suffit de les reconnaître.</p></div><div class="o-aside"><h3>Fonction ou méthode ?</h3><p><code>len(notes)</code> est une fonction.<br><code>notes.append(9)</code> est une méthode.</p></div></div></div></div></section><section class="slide" id="s31" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>031</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">La méthode normale</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Elle reçoit self</b><span>Elle lit ou modifie les données de l'objet.</span></li><li><b>return</b><span>La méthode renvoie un résultat qu'on peut réutiliser.</span></li><li><b>Le cas courant</b><span>Presque toutes vos méthodes seront comme celles-ci.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Rectangle:
+    <span class="k">def</span> __init__(<span class="k">self</span>, largeur, hauteur):
+        <span class="k">self</span>.largeur = largeur
+        <span class="k">self</span>.hauteur = hauteur
+
+    <span class="k">def</span> aire(<span class="k">self</span>):                  <span class="c"># calcule et renvoie</span>
+        <span class="k">return</span> <span class="k">self</span>.largeur * <span class="k">self</span>.hauteur
+
+    <span class="k">def</span> agrandir(<span class="k">self</span>, ajout):       <span class="c"># modifie l&#x27;objet</span>
+        <span class="k">self</span>.largeur = <span class="k">self</span>.largeur + ajout
+
+r = Rectangle(<span class="num">3</span>, <span class="num">4</span>)
+<span class="b">print</span>(r.aire())
+r.agrandir(<span class="num">2</span>)
+<span class="b">print</span>(r.aire())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>12
+20</pre></div></div></div></div></div></section><section class="slide" id="s32" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>032</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Avant la suite : le symbole @</h2></header><div class="o-body"><div class="o-text"><div><p>Vous allez voir des lignes qui commencent par <code>@</code>, écrites <b>juste au-dessus</b> d'une méthode. Une telle ligne s'appelle un <b>décorateur</b>.</p><p>Un décorateur est une <b>étiquette collée sur la méthode</b>. Il dit à Python : « cette méthode-là, ne l'utilise pas comme les autres ». La méthode écrite dessous ne change pas ; c'est la façon de l'<b>appeler</b> et ce qu'elle <b>reçoit</b> qui changent.</p><p>Vous n'avez pas à en fabriquer : Python en fournit quelques-uns. Ici, deux : <code>@classmethod</code> et <code>@staticmethod</code>. Plus loin : <code>@property</code>, <code>@abstractmethod</code>, <code>@dataclass</code>.</p></div><div class="o-aside"><h3>Attention</h3><p>Le <code>@</code> ne s'oublie pas : sans lui, la méthode redevient une méthode normale, et l'appel échoue.</p></div></div></div></div></section><section class="slide" id="s33" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>033</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@classmethod — 1. Le problème</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>La situation</b><span><code>Eleve</code> attend un nom et un nombre. On a un seul texte.</span></li><li><b>split(";")</b><span>Coupe le texte à chaque point-virgule et donne une liste.</span></li><li><b>int(...)</b><span>Transforme le texte <code>"20"</code> en nombre 20.</span></li><li><b>Le défaut</b><span>Avec 500 lignes, on recopie ce découpage partout.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Eleve:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, age):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.age = age
+
+<span class="c"># Les élèves arrivent d&#x27;un fichier, sous forme de texte</span>
+ligne1 = <span class="s">&quot;Sara;20&quot;</span>
+ligne2 = <span class="s">&quot;Omar;22&quot;</span>
+
+m = ligne1.split(<span class="s">&quot;;&quot;</span>)                 <span class="c"># [&quot;Sara&quot;, &quot;20&quot;]</span>
+a = Eleve(m[<span class="num">0</span>], <span class="b">int</span>(m[<span class="num">1</span>]))
+
+m = ligne2.split(<span class="s">&quot;;&quot;</span>)                 <span class="c"># la même chose, recopiée</span>
+b = Eleve(m[<span class="num">0</span>], <span class="b">int</span>(m[<span class="num">1</span>]))
+
+<span class="b">print</span>(a.nom, a.age)
+<span class="b">print</span>(b.nom, b.age)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Sara 20
+Omar 22</pre></div></div></div></div></div></section><section class="slide" id="s34" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>034</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@classmethod — 2. L'idée</h2></header><div class="o-body"><div class="o-text"><div><p>Le découpage du texte concerne les élèves : sa place est <b>dans la classe</b> <code>Eleve</code>. On voudrait écrire simplement <code>Eleve.depuis_texte("Omar;22")</code>.</p><p>Mais une méthode normale s'appelle sur un objet existant : <code>omar.quelque_chose()</code>. Ici, Omar <b>n'existe pas encore</b>, puisqu'on est en train de le fabriquer. Il n'y a donc pas de <code>self</code> possible.</p><p>Il faut une méthode qui s'appelle sur la <b>classe</b>. C'est le rôle de <code>@classmethod</code>. À la place de <code>self</code> (l'objet), elle reçoit <code>cls</code> (la classe).</p></div><div class="o-aside"><h3>cls</h3><p>Abréviation de <i>class</i>. Quand on appelle <code>Eleve.depuis_texte(...)</code>, <code>cls</code> <b>est</b> <code>Eleve</code>. Donc <code>cls("Omar", 22)</code> veut dire <code>Eleve("Omar", 22)</code>.</p></div></div></div></div></section><section class="slide" id="s35" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>035</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@classmethod — 3. La solution</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>@classmethod</b><span>« Cette méthode s'appelle sur la classe et reçoit la classe. »</span></li><li><b>cls, texte</b><span><code>cls</code> est fourni par Python ; vous ne donnez que le texte.</span></li><li><b>return cls(...)</b><span>Fabrique l'élève <b>et le rend</b>. Sans <code>return</code>, on obtient <code>None</code>.</span></li><li><b>Résultat</b><span>Deux portes pour créer un élève ; le découpage est écrit une fois.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Eleve:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, age):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.age = age
+
+    @<span class="b">classmethod</span>
+    <span class="k">def</span> depuis_texte(<span class="k">cls</span>, texte):
+        morceaux = texte.split(<span class="s">&quot;;&quot;</span>)
+        <span class="k">return</span> <span class="k">cls</span>(morceaux[<span class="num">0</span>], <span class="b">int</span>(morceaux[<span class="num">1</span>]))
+
+a = Eleve(<span class="s">&quot;Sara&quot;</span>, <span class="num">20</span>)                 <span class="c"># façon normale</span>
+b = Eleve.depuis_texte(<span class="s">&quot;Omar;22&quot;</span>)     <span class="c"># autre façon</span>
+
+<span class="b">print</span>(a.nom, a.age)
+<span class="b">print</span>(b.nom, b.age)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Sara 20
+Omar 22</pre></div></div></div></div></div></section><section class="slide" id="s36" data-type="o_steps"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>036</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ce que fait Python avec Eleve.depuis_texte("Omar;22")</h2></header><div class="o-body"><div class="o-steps"><ol><li><div><h4>Il appelle la méthode sur la classe</h4><p><code>cls</code> reçoit <code>Eleve</code>, <code>texte</code> reçoit <code>"Omar;22"</code>.</p></div></li><li><div><h4>Il coupe le texte</h4><p><code>morceaux</code> vaut <code>["Omar", "22"]</code>.</p></div></li><li><div><h4>Il lit cls(...)</h4><p>C'est <code>Eleve("Omar", 22)</code> : <code>__init__</code> est exécuté.</p></div></li><li><div><h4>Il rend l'objet</h4><p><code>return</code> donne le nouvel élève, rangé dans <code>b</code>.</p></div></li></ol></div></div></div></section><section class="slide" id="s37" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>037</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@staticmethod — 1. Le problème</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Le besoin</b><span>Vérifier une valeur <b>avant</b> de créer la note : aucun objet n'existe encore.</span></li><li><b>0 <= valeur <= 20</b><span>Vrai si la valeur est entre 0 et 20.</span></li><li><b>Ça marche</b><span>Mais la fonction traîne hors de la classe : on ne la retrouve pas.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Note:
+    <span class="k">def</span> __init__(<span class="k">self</span>, valeur):
+        <span class="k">self</span>.valeur = valeur
+
+<span class="c"># Une vérification, écrite à côté de la classe</span>
+<span class="k">def</span> note_correcte(valeur):
+    <span class="k">return</span> <span class="num">0</span> &lt;= valeur &lt;= <span class="num">20</span>
+
+saisie = <span class="num">42</span>
+
+<span class="k">if</span> note_correcte(saisie):
+    n = Note(saisie)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;Saisie refusée :&quot;</span>, saisie)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Saisie refusée : 42</pre></div></div></div></div></div></section><section class="slide" id="s38" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>038</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@staticmethod — 2. L'idée</h2></header><div class="o-body"><div class="o-text"><div><p>La vérification ne parle que des notes. On veut la <b>ranger dans la classe</b> <code>Note</code>, pour la retrouver au bon endroit : <code>Note.est_correcte(42)</code>.</p><p>Elle n'a besoin d'<b>aucun objet</b> (pas de <code>self</code>) et ne fabrique rien (pas de <code>cls</code>). Elle reçoit juste la valeur à vérifier.</p><p>C'est ce que dit <code>@staticmethod</code> : « ceci est une fonction ordinaire, rangée dans la classe ; Python, ne lui ajoute aucun premier paramètre ».</p></div><div class="o-aside"><h3>À savoir</h3><p><code>@staticmethod</code> ne permet rien de nouveau : la même fonction écrite <b>à côté</b> de la classe marcherait aussi. On s'en sert pour la <b>ranger</b> avec la classe.</p></div></div></div></div></section><section class="slide" id="s39" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>039</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@staticmethod — 3. La solution</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>@staticmethod</b><span>Pas de <code>self</code>, pas de <code>cls</code>.</span></li><li><b>Note.est_correcte(15)</b><span>On l'appelle sur la classe, sans créer de note.</span></li><li><b>Résultat</b><span><code>True</code> ou <code>False</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Note:
+    <span class="k">def</span> __init__(<span class="k">self</span>, valeur):
+        <span class="k">self</span>.valeur = valeur
+
+    @<span class="b">staticmethod</span>
+    <span class="k">def</span> est_correcte(valeur):
+        <span class="k">return</span> <span class="num">0</span> &lt;= valeur &lt;= <span class="num">20</span>
+
+<span class="b">print</span>(Note.est_correcte(<span class="num">15</span>))
+<span class="b">print</span>(Note.est_correcte(<span class="num">42</span>))</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>True
+False</pre></div></div></div></div></div></section><section class="slide" id="s40" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>040</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Laquelle choisir ? Deux questions</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Question à se poser</th><th>Si la réponse est oui</th><th>Premier paramètre</th><th>On l'appelle sur</th></tr></thead><tbody><tr><td>Ai-je besoin des données d'un objet ?</td><td>Méthode normale</td><td><code>self</code></td><td>un objet : <code>sara.aire()</code></td></tr><tr><td>Sinon : est-ce que je fabrique un objet ?</td><td><code>@classmethod</code></td><td><code>cls</code></td><td>la classe : <code>Eleve.depuis_texte(…)</code></td></tr><tr><td>Sinon : est-ce un outil sur ce sujet ?</td><td><code>@staticmethod</code></td><td>aucun</td><td>la classe : <code>Note.est_correcte(…)</code></td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Neuf fois sur dix, c'est une méthode normale.</p></aside></div></section><section class="slide" id="s41" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>041</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les erreurs que vous allez rencontrer</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Python affiche</th><th>Ce qui s'est passé</th><th>Comment corriger</th></tr></thead><tbody><tr><td><code>AttributeError: 'Rectangle' object has no attribute 'surface'</code></td><td>Le nom de la méthode est mal écrit.</td><td>Vérifier l'orthographe : <code>aire()</code></td></tr><tr><td><code>TypeError: unsupported operand type(s) for +: 'method' and 'int'</code></td><td>Les parenthèses sont oubliées : Python n'a pas exécuté la méthode.</td><td>Écrire <code>aire()</code></td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Lisez toujours la <b>dernière ligne</b> du message : elle dit ce qui ne va pas.</p></aside></div></section><section class="slide" id="s42" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes</div><div class="r-folio"><b>042</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>30 min</div><header><h2 class="o-h">Écrire des méthodes</h2></header><div class="o-body"><ol class="o-tasks"><li>Augmentez le salaire d'un <code>Employe</code>.</li><li>Créez un employé à partir d'un texte.</li><li>Ajoutez un outil qui vérifie un salaire.</li></ol><p class="o-check"><b>Réussi si</b> vous savez dire pourquoi chaque méthode est normale, de classe ou statique.</p></div></div></section><section class="slide" id="s43" data-type="o_section"><div class="o-section"><div class="o-num">04</div><div><div class="o-eyebrow">Programmation orientée objet · Module 4</div><h2>Protéger les données</h2><p class="o-q">Comment empêcher des valeurs absurdes dans un objet ?</p><ul><li>marquer une donnée interne</li><li>contrôler une valeur avec une property</li></ul></div></div></section><section class="slide" id="s44" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>044</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Pourquoi protéger un objet ?</h2></header><div class="o-body"><div class="o-text"><div><p>Un objet représente quelque chose de réel, qui a des <b>règles</b> : un solde ne devient pas négatif, une note reste entre 0 et 20, un prix n'est pas inférieur à zéro.</p><p>Si n'importe quelle ligne du programme peut écrire n'importe quelle valeur, une seule faute suffit pour que tous les calculs suivants soient faux. Et l'erreur sera difficile à retrouver.</p><p>La solution : la classe <b>vérifie elle-même</b> ce qu'on veut lui donner. La règle est écrite à un seul endroit. Cette idée s'appelle l'<b>encapsulation</b> : l'objet garde la main sur ses données.</p></div><div class="o-aside"><h3>Comme au guichet</h3><p>On ne prend pas l'argent dans le coffre : on demande au guichetier, qui vérifie.</p></div></div></div></div></section><section class="slide" id="s45" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>045</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Le problème</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Libre accès</b><span>N'importe quelle ligne du programme peut écrire n'importe quoi.</span></li><li><b>Le but</b><span>Que l'objet vérifie lui-même ce qu'on lui donne.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>.solde = solde
+
+c = Compte(<span class="num">100</span>)
+c.solde = -<span class="num">5000</span>          <span class="c"># personne ne s&#x27;y oppose</span>
+<span class="b">print</span>(c.solde)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>-5000</pre></div></div></div></div></div></section><section class="slide" id="s46" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>046</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Passer par une méthode qui vérifie</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>_solde</b><span>Le tiret bas veut dire : « ne touchez pas depuis l'extérieur ».</span></li><li><b>Une convention</b><span>Python ne l'interdit pas, mais tout le monde la respecte.</span></li><li><b>La règle</b><span>Elle est écrite dans la classe, une seule fois.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>._solde = solde          <span class="c"># interne</span>
+
+    <span class="k">def</span> retirer(<span class="k">self</span>, montant):
+        <span class="k">if</span> montant &gt; <span class="k">self</span>._solde:
+            <span class="b">print</span>(<span class="s">&quot;Refusé : pas assez d&#x27;argent&quot;</span>)
+        <span class="k">else</span>:
+            <span class="k">self</span>._solde = <span class="k">self</span>._solde - montant
+
+    <span class="k">def</span> voir_solde(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>._solde
+
+c = Compte(<span class="num">100</span>)
+c.retirer(<span class="num">30</span>)
+c.retirer(<span class="num">500</span>)
+<span class="b">print</span>(c.voir_solde())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Refusé : pas assez d&#x27;argent
+70</pre></div></div></div></div></div></section><section class="slide" id="s47" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>047</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@property : pourquoi ?</h2></header><div class="o-body"><div class="o-text"><div><p>Avec <code>_solde</code>, il faut écrire une méthode <code>voir_solde()</code> et penser aux parenthèses. Lire un solde devrait être aussi simple que <code>compte.solde</code>.</p><p><code>@property</code> est un <b>décorateur</b>, comme au module 3. Il dit à Python : « quand on lit <code>compte.solde</code>, exécute cette méthode et donne son résultat ».</p><p>On écrit donc une méthode, mais on l'utilise <b>comme une donnée</b>, sans parenthèses.</p></div><div class="o-aside"><h3>Trois noms à distinguer</h3><p><code>_solde</code> : la vraie donnée, rangée dans l'objet.<br><code>solde</code> : la property, la porte d'entrée.<br><code>compte.solde</code> : ce que l'on écrit.</p></div></div></div></div></section><section class="slide" id="s48" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>048</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">@property : lire comme une simple donnée</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>@property</b><span>Placé au-dessus d'une méthode, il permet de la lire comme un attribut.</span></li><li><b>Lecture seule</b><span>On peut lire <code>c.solde</code>, pas écrire <code>c.solde = 5</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Compte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, solde):
+        <span class="k">self</span>._solde = solde
+
+    @<span class="b">property</span>
+    <span class="k">def</span> solde(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>._solde
+
+c = Compte(<span class="num">100</span>)
+<span class="b">print</span>(c.solde)           <span class="c"># sans parenthèses</span></pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>100</pre></div></div></div></div></div></section><section class="slide" id="s49" data-type="o_steps"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>049</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Deux méthodes du même nom : laquelle est appelée ?</h2></header><div class="o-body"><div class="o-steps with-code"><div class="code"><pre><span class="k">class</span> Note:
+    <span class="k">def</span> __init__(<span class="k">self</span>):
+        <span class="k">self</span>._valeur = <span class="num">0</span>
+
+    @<span class="b">property</span>
+    <span class="k">def</span> valeur(<span class="k">self</span>):              <span class="c"># LIRE</span>
+        <span class="k">return</span> <span class="k">self</span>._valeur
+
+    @valeur.setter
+    <span class="k">def</span> valeur(<span class="k">self</span>, nouvelle):    <span class="c"># ÉCRIRE</span>
+        <span class="k">self</span>._valeur = nouvelle</pre></div><ol><li><div><h4>La première, sous @property</h4><p>Exécutée quand on <b>lit</b> : <code>print(n.valeur)</code>.</p></div></li><li><div><h4>La seconde, sous @valeur.setter</h4><p>Exécutée quand on <b>écrit</b> : <code>n.valeur = 42</code>. Le nombre 42 arrive dans le paramètre.</p></div></li><li><div><h4>Le même nom, exprès</h4><p>Ainsi on écrit <code>n.valeur</code> dans les deux cas ; Python choisit selon qu'il y a un <code>=</code>.</p></div></li><li><div><h4>La donnée est ailleurs</h4><p>Elle est rangée dans <code>_valeur</code>, avec le tiret bas.</p></div></li></ol></div></div></div></section><section class="slide" id="s50" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>050</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Contrôler l'écriture avec un setter</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>Le setter</b><span>Il s'exécute à chaque <code>n.valeur = ...</code>.</span></li><li><b>Si c'est faux</b><span>On n'enregistre rien et on prévient.</span></li><li><b>Résultat</b><span>La note reste toujours entre 0 et 20.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Note:
+    <span class="k">def</span> __init__(<span class="k">self</span>, valeur):
+        <span class="k">self</span>._valeur = <span class="num">0</span>
+        <span class="k">self</span>.valeur = valeur          <span class="c"># passe par le contrôle</span>
+
+    @<span class="b">property</span>
+    <span class="k">def</span> valeur(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>._valeur
+
+    @valeur.setter
+    <span class="k">def</span> valeur(<span class="k">self</span>, nouvelle):
+        <span class="k">if</span> <span class="num">0</span> &lt;= nouvelle &lt;= <span class="num">20</span>:
+            <span class="k">self</span>._valeur = nouvelle
+        <span class="k">else</span>:
+            <span class="b">print</span>(<span class="s">&quot;Note refusée :&quot;</span>, nouvelle)
+
+n = Note(<span class="num">15</span>)
+n.valeur = <span class="num">42</span>
+<span class="b">print</span>(n.valeur)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Note refusée : 42
+15</pre></div></div></div></div></div></section><section class="slide" id="s51" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Protéger les données</div><div class="r-folio"><b>051</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>35 min</div><header><h2 class="o-h">Des objets protégés</h2></header><div class="o-body"><ol class="o-tasks"><li>Une <code>Temperature</code> qui refuse les valeurs impossibles.</li><li>Une <code>Tirelire</code> qui ne descend jamais sous zéro.</li><li>Un <code>Article</code> dont le prix reste positif, avec une property.</li></ol><p class="o-check"><b>Réussi si</b> impossible de mettre une valeur absurde dans vos objets.</p></div></div></section><section class="slide" id="s52" data-type="o_section"><div class="o-section"><div class="o-num">05</div><div><div class="o-eyebrow">Programmation orientée objet · Module 5</div><h2>Les méthodes spéciales</h2><p class="o-q">Comment rendre ses objets pratiques à utiliser ?</p><ul><li>afficher un objet proprement</li><li>comparer et additionner des objets</li></ul></div></div></section><section class="slide" id="s53" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>053</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les méthodes que Python appelle pour vous</h2></header><div class="o-body"><div class="o-text"><div><p>Vous connaissez déjà une méthode spéciale : <code>__init__</code>. Vous ne l'appelez jamais, Python le fait à la création d'un objet. Il en existe d'autres, sur le même principe.</p><p>Elles répondent à des questions que Python se pose : <i>comment afficher cet objet ? quand deux objets sont-ils égaux ? lequel est le plus petit ?</i> Sans réponse de votre part, il ne peut pas deviner.</p><p>Leurs noms sont fixés et entourés de deux tirets bas. Il faut les écrire exactement, sinon Python ne les trouve pas.</p></div><div class="o-aside"><h3>Prononciation</h3><p>On dit souvent « dunder », pour <i>double underscore</i>.</p></div></div></div></div></section><section class="slide" id="s54" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>054</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les méthodes aux doubles tirets bas</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Vous écrivez</th><th>Python appelle</th><th>Pour</th></tr></thead><tbody><tr><td><code>print(x)</code></td><td><code>__str__</code></td><td>Afficher l'objet</td></tr><tr><td><code>x == y</code></td><td><code>__eq__</code></td><td>Dire si deux objets sont égaux</td></tr><tr><td><code>x &lt; y</code></td><td><code>__lt__</code></td><td>Trier des objets</td></tr><tr><td><code>len(x)</code></td><td><code>__len__</code></td><td>Donner une taille</td></tr><tr><td><code>x + y</code></td><td><code>__add__</code></td><td>Additionner des objets</td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>On ne les appelle pas soi-même : Python le fait quand on écrit <code>print</code>, <code>==</code> ou <code>len</code>.</p></aside></div></section><section class="slide" id="s55" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>055</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">__str__ : un affichage lisible</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Sans __str__</b><span>Python affiche un message illisible avec une adresse mémoire.</span></li><li><b>Avec __str__</b><span><code>print</code> affiche le texte que vous renvoyez.</span></li><li><b>return</b><span>La méthode renvoie du texte, elle ne l'affiche pas.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Produit:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, prix):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.prix = prix
+
+    <span class="k">def</span> __str__(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">f&quot;{self.nom} : {self.prix} €&quot;</span>
+
+p = Produit(<span class="s">&quot;Clavier&quot;</span>, <span class="num">50</span>)
+<span class="b">print</span>(p)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Clavier : 50 €</pre></div></div></div></div></div></section><section class="slide" id="s56" data-type="o_steps"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>056</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Que fait Python quand il lit a == b ?</h2></header><div class="o-body"><div class="o-steps"><ol><li><div><h4>Il regarde la classe de a</h4><p>A-t-elle une méthode <code>__eq__</code> ?</p></div></li><li><div><h4>Si oui, il l'appelle</h4><p><code>a == b</code> devient <code>a.__eq__(b)</code> : <code>self</code> est <code>a</code>, <code>autre</code> est <code>b</code>.</p></div></li><li><div><h4>Il prend la réponse</h4><p>Ce que renvoie la méthode, <code>True</code> ou <code>False</code>, est le résultat.</p></div></li><li><div><h4>Si non</h4><p>Il vérifie seulement si c'est le même objet.</p></div></li></ol></div></div></div></section><section class="slide" id="s57" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>057</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">__eq__ : quand deux objets sont-ils égaux ?</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Par défaut</b><span>Deux objets différents ne sont jamais égaux.</span></li><li><b>__eq__</b><span>Vous décidez ce que « égal » veut dire.</span></li><li><b>autre</b><span>L'objet à droite du <code>==</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Carte:
+    <span class="k">def</span> __init__(<span class="k">self</span>, valeur, couleur):
+        <span class="k">self</span>.valeur = valeur
+        <span class="k">self</span>.couleur = couleur
+
+    <span class="k">def</span> __eq__(<span class="k">self</span>, autre):
+        <span class="k">return</span> <span class="k">self</span>.valeur == autre.valeur <span class="k">and</span> <span class="k">self</span>.couleur == autre.couleur
+
+a = Carte(<span class="s">&quot;as&quot;</span>, <span class="s">&quot;coeur&quot;</span>)
+b = Carte(<span class="s">&quot;as&quot;</span>, <span class="s">&quot;coeur&quot;</span>)
+c = Carte(<span class="s">&quot;roi&quot;</span>, <span class="s">&quot;pique&quot;</span>)
+
+<span class="b">print</span>(a == b)
+<span class="b">print</span>(a == c)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>True
+False</pre></div></div></div></div></div></section><section class="slide" id="s58" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>058</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">__lt__ : pouvoir trier</h2><p class="o-lead">sorted sait ranger des nombres. Pour des joueurs, il faut lui dire comment les comparer.</p></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>sorted(joueurs)</b><span>Fonction de Python, vue avec les listes : elle renvoie une <b>nouvelle</b> liste, rangée du plus petit au plus grand.</span></li><li><b>Comment elle range</b><span>Elle compare les éléments deux à deux avec <code>&lt;</code>. Pour vos objets, <code>sara &lt; omar</code> devient <code>sara.__lt__(omar)</code>.</span></li><li><b>__lt__</b><span>« less than » : plus petit que. Vous choisissez quoi comparer, ici le score.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Joueur:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, score):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.score = score
+
+    <span class="k">def</span> __lt__(<span class="k">self</span>, autre):
+        <span class="k">return</span> <span class="k">self</span>.score &lt; autre.score
+
+joueurs = [Joueur(<span class="s">&quot;Sara&quot;</span>, <span class="num">80</span>), Joueur(<span class="s">&quot;Omar&quot;</span>, <span class="num">45</span>), Joueur(<span class="s">&quot;Léa&quot;</span>, <span class="num">62</span>)]
+
+<span class="c"># sorted compare les joueurs deux à deux avec &lt;</span>
+<span class="k">for</span> j <span class="k">in</span> <span class="b">sorted</span>(joueurs):
+    <span class="b">print</span>(j.nom, j.score)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Omar 45
+Léa 62
+Sara 80</pre></div></div></div></div><aside class="o-call piege"><b>Piège</b><p>Sans <code>__lt__</code>, <code>sorted</code> ne sait pas comparer deux joueurs et s'arrête : <code>TypeError: '&lt;' not supported between instances of 'Joueur' and 'Joueur'</code></p></aside></div></section><section class="slide" id="s59" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>059</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">__len__ et __add__</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>__len__</b><span>Permet d'écrire <code>len(c)</code>.</span></li><li><b>__add__</b><span>Permet d'écrire <code>a + b</code>.</span></li><li><b>Nouvel objet</b><span>L'addition ne modifie ni <code>a</code> ni <code>b</code>.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Playlist:
+    <span class="k">def</span> __init__(<span class="k">self</span>, titres):
+        <span class="k">self</span>.titres = titres
+
+    <span class="k">def</span> __len__(<span class="k">self</span>):
+        <span class="k">return</span> <span class="b">len</span>(<span class="k">self</span>.titres)
+
+    <span class="k">def</span> __add__(<span class="k">self</span>, autre):
+        <span class="k">return</span> Playlist(<span class="k">self</span>.titres + autre.titres)
+
+a = Playlist([<span class="s">&quot;Intro&quot;</span>, <span class="s">&quot;Soleil&quot;</span>])
+b = Playlist([<span class="s">&quot;Final&quot;</span>])
+c = a + b
+
+<span class="b">print</span>(<span class="b">len</span>(c))
+<span class="b">print</span>(c.titres)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>3
+[&#x27;Intro&#x27;, &#x27;Soleil&#x27;, &#x27;Final&#x27;]</pre></div></div></div></div></div></section><section class="slide" id="s60" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Les méthodes spéciales</div><div class="r-folio"><b>060</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>35 min</div><header><h2 class="o-h">Des objets pratiques</h2></header><div class="o-body"><ol class="o-tasks"><li>Un <code>Film</code> qui s'affiche proprement et se compare.</li><li>Des <code>Produit</code> que l'on peut trier par prix.</li><li>Un <code>Panier</code> avec <code>len()</code> et <code>+</code>.</li></ol><p class="o-check"><b>Réussi si</b> <code>print</code>, <code>==</code>, <code>sorted</code> et <code>len</code> marchent avec vos objets.</p></div></div></section><section class="slide" id="s61" data-type="o_section"><div class="o-section"><div class="o-num">06</div><div><div class="o-eyebrow">Programmation orientée objet · Module 6</div><h2>L'héritage</h2><p class="o-q">Comment créer une classe à partir d'une autre ?</p><ul><li>créer une classe enfant</li><li>changer une méthode</li><li>réutiliser le parent avec super()</li></ul></div></div></section><section class="slide" id="s62" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>062</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Pourquoi hériter ?</h2></header><div class="o-body"><div class="o-text"><div><p>Une école a des élèves et des professeurs. Les deux ont un nom, un âge, et peuvent se présenter. Écrire deux classes complètes, c'est <b>recopier</b> le même code ; le jour où il change, il faut le corriger deux fois.</p><p>Avec l'héritage, on écrit la partie commune dans une classe <b>parente</b> (Personne). Les classes <b>enfants</b> (Eleve, Professeur) la reçoivent sans rien recopier, et ajoutent ce qui leur est propre.</p><p>La condition : on doit pouvoir dire « un élève <b>est une</b> personne ». Si la phrase est fausse, ce n'est pas un héritage.</p></div><div class="o-aside"><h3>Vocabulaire</h3><p>Parent : on dit aussi classe mère.<br>Enfant : classe fille ou sous-classe.</p></div></div></div></div></section><section class="slide" id="s63" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>063</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une classe enfant reçoit tout</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>class Chien(Animal)</b><span>Un Chien <b>est un</b> Animal.</span></li><li><b>Héritage</b><span>Chien reçoit <code>__init__</code> et <code>manger</code> sans les réécrire.</span></li><li><b>En plus</b><span>Il ajoute ses propres méthodes.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Animal:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom):
+        <span class="k">self</span>.nom = nom
+
+    <span class="k">def</span> manger(<span class="k">self</span>):
+        <span class="b">print</span>(<span class="k">self</span>.nom, <span class="s">&quot;mange&quot;</span>)
+
+<span class="k">class</span> Chien(Animal):
+    <span class="k">def</span> aboyer(<span class="k">self</span>):
+        <span class="b">print</span>(<span class="k">self</span>.nom, <span class="s">&quot;dit Wouf&quot;</span>)
+
+rex = Chien(<span class="s">&quot;Rex&quot;</span>)
+rex.manger()          <span class="c"># reçu de Animal</span>
+rex.aboyer()          <span class="c"># propre à Chien</span></pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Rex mange
+Rex dit Wouf</pre></div></div></div></div></div></section><section class="slide" id="s64" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>064</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Changer une méthode</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Redéfinir</b><span>Réécrire dans l'enfant une méthode du parent.</span></li><li><b>Qui gagne ?</b><span>La version de l'enfant.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Animal:
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;...&quot;</span>
+
+<span class="k">class</span> Chien(Animal):
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Wouf&quot;</span>
+
+<span class="k">class</span> Chat(Animal):
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Miaou&quot;</span>
+
+<span class="b">print</span>(Animal().crier())
+<span class="b">print</span>(Chien().crier())
+<span class="b">print</span>(Chat().crier())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>...
+Wouf
+Miaou</pre></div></div></div></div></div></section><section class="slide" id="s65" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>065</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">super() : de quoi s'agit-il ?</h2></header><div class="o-body"><div class="o-text"><div><p>Un commercial est un employé, avec une prime en plus. Sa classe doit ranger un nom, un salaire <b>et</b> une prime. Il écrit donc son propre <code>__init__</code>.</p><p>Problème : ce nouveau <code>__init__</code> <b>remplace</b> celui du parent. Le nom et le salaire ne sont plus rangés, sauf à recopier les deux lignes.</p><p><code>super()</code> veut dire « <b>ma classe parente</b> ». La ligne <code>super().__init__(nom, salaire)</code> se lit : « parent, fais ta partie avec ce nom et ce salaire ». Ensuite l'enfant ajoute la sienne.</p></div><div class="o-aside"><h3>En images</h3><p>Comme ajouter une pièce à une maison : on ne reconstruit pas la maison, on la garde et on agrandit.</p></div></div></div></div></section><section class="slide" id="s66" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>066</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">super() : réutiliser le parent</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>super()</b><span>Veut dire « la classe parente ».</span></li><li><b>Pourquoi</b><span>Le parent range le nom et le salaire : inutile de le refaire.</span></li><li><b>Puis</b><span>L'enfant ajoute ce qui lui est propre, la prime.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Employe:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, salaire):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.salaire = salaire
+
+<span class="k">class</span> Commercial(Employe):
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, salaire, prime):
+        <span class="b">super</span>().__init__(nom, salaire)
+        <span class="k">self</span>.prime = prime
+
+    <span class="k">def</span> total(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>.salaire + <span class="k">self</span>.prime
+
+c = Commercial(<span class="s">&quot;Omar&quot;</span>, <span class="num">2500</span>, <span class="num">800</span>)
+<span class="b">print</span>(c.nom, c.total())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Omar 3300</pre></div></div></div></div></div></section><section class="slide" id="s67" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>067</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">super() pour compléter une méthode</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>super().presenter()</b><span>Exécute la version du parent et récupère son résultat.</span></li><li><b>Compléter</b><span>L'enfant ajoute son texte à celui du parent.</span></li><li><b>__init__ absent</b><span>Professeur utilise celui de Personne.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Personne:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom):
+        <span class="k">self</span>.nom = nom
+
+    <span class="k">def</span> presenter(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Je suis &quot;</span> + <span class="k">self</span>.nom
+
+<span class="k">class</span> Professeur(Personne):
+    <span class="k">def</span> presenter(<span class="k">self</span>):
+        debut = <span class="b">super</span>().presenter()
+        <span class="k">return</span> debut + <span class="s">&quot;, professeur&quot;</span>
+
+<span class="b">print</span>(Personne(<span class="s">&quot;Omar&quot;</span>).presenter())
+<span class="b">print</span>(Professeur(<span class="s">&quot;Sara&quot;</span>).presenter())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Je suis Omar
+Je suis Sara, professeur</pre></div></div></div></div></div></section><section class="slide" id="s68" data-type="o_diagram"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>068</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une famille de classes</h2><p class="o-lead">Les enfants reçoivent ce que le parent possède, et ajoutent ou changent le reste.</p></header><div class="o-body"><div class="o-diagram"><svg viewBox="0 0 1580 640" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><rect x="560" y="20" width="460" height="164" rx="14" fill="#ffffff" stroke="#1f5fa8" stroke-width="3"/><text x="790.0" y="65" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#1f5fa8">Employe</text><line x1="560" y1="88" x2="1020" y2="88" stroke="#1f5fa8" stroke-width="2"/><text x="584" y="128" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">nom, salaire</text><text x="584" y="166" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">presenter()</text><rect x="180" y="370" width="460" height="164" rx="14" fill="#e4f4f0" stroke="#0d8272" stroke-width="3"/><text x="410.0" y="415" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#0d8272">Commercial</text><line x1="180" y1="438" x2="640" y2="438" stroke="#0d8272" stroke-width="2"/><text x="204" y="478" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">prime   (en plus)</text><text x="204" y="516" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">total() (en plus)</text><rect x="940" y="370" width="460" height="126" rx="14" fill="#fbefe2" stroke="#a9571a" stroke-width="3"/><text x="1170.0" y="415" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="29" font-weight="700" fill="#a9571a">Manager</text><line x1="940" y1="438" x2="1400" y2="438" stroke="#a9571a" stroke-width="2"/><text x="964" y="478" text-anchor="start" xml:space="preserve" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="23" font-weight="400" fill="#191714">presenter() (changée)</text><line x1="410" y1="365" x2="620" y2="196" stroke="#0d8272" stroke-width="3.5"/><polygon points="-24,-14 0,0 -24,14" fill="#fbf9f5" stroke="#0d8272" stroke-width="3" transform="translate(620,196) rotate(-38.8257862936066)"/><line x1="1170" y1="365" x2="960" y2="196" stroke="#a9571a" stroke-width="3.5"/><polygon points="-24,-14 0,0 -24,14" fill="#fbf9f5" stroke="#a9571a" stroke-width="3" transform="translate(960,196) rotate(-141.17421370639343)"/><text x="1090" y="90" text-anchor="start" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="28" font-weight="400" fill="#6f695f">Employe est la classe parente</text><text x="790" y="615" text-anchor="middle" xml:space="preserve" font-family="Inter,system-ui,sans-serif" font-size="30" font-weight="600" fill="#191714">La flèche se lit « est un » : un Commercial est un Employe.</text></svg></div></div></div></section><section class="slide" id="s69" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>069</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Les erreurs que vous allez rencontrer</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Python affiche</th><th>Ce qui s'est passé</th><th>Comment corriger</th></tr></thead><tbody><tr><td><code>AttributeError: 'Chien' object has no attribute 'nom'</code></td><td>L'enfant a son <code>__init__</code> mais n'appelle pas le parent.</td><td>Ajouter <code>super().__init__(nom)</code></td></tr><tr><td><code>NameError: name 'Animal' is not defined</code></td><td>La classe parente est écrite après, ou mal nommée.</td><td>Écrire le parent <b>avant</b> l'enfant</td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Lisez toujours la <b>dernière ligne</b> du message : elle dit ce qui ne va pas.</p></aside></div></section><section class="slide" id="s70" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">L&#x27;héritage</div><div class="r-folio"><b>070</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>35 min</div><header><h2 class="o-h">Une famille de classes</h2></header><div class="o-body"><ol class="o-tasks"><li>Des animaux qui crient chacun à leur façon.</li><li>Une <code>Voiture</code> et un <code>Velo</code> issus de <code>Vehicule</code>.</li><li>Un <code>Manager</code> qui réutilise son parent avec <code>super()</code>.</li></ol><p class="o-check"><b>Réussi si</b> aucun code du parent n'est recopié.</p></div></div></section><section class="slide" id="s71" data-type="o_section"><div class="o-section"><div class="o-num">07</div><div><div class="o-eyebrow">Programmation orientée objet · Module 7</div><h2>Polymorphisme et classes abstraites</h2><p class="o-q">Comment traiter des objets différents de la même façon ?</p><ul><li>appeler la même méthode sur des objets différents</li><li>imposer une méthode aux classes enfants</li></ul></div></div></section><section class="slide" id="s72" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>072</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Deux mots qui font peur, une idée simple</h2></header><div class="o-body"><div class="o-text solo"><div><p><b>Polymorphisme</b> veut dire « plusieurs formes ». En pratique : on demande la même chose à des objets différents, et chacun répond à sa manière. « Joue ! » : le piano et la guitare ne font pas le même son.</p><p>L'intérêt : le programme qui demande n'a pas besoin de savoir à qui il parle. On peut ajouter un nouvel instrument sans le modifier.</p><p>La <b>classe abstraite</b> complète cette idée : c'est une classe qui sert uniquement de modèle, et qui oblige chaque enfant à savoir répondre à la demande.</p></div></div></div></div></section><section class="slide" id="s73" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>073</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une même demande, des réponses différentes</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Polymorphisme</b><span>Un même appel, un résultat différent selon l'objet.</span></li><li><b>La boucle</b><span>Elle ne demande pas quel animal c'est.</span></li><li><b>Ajouter</b><span>Un <code>Mouton</code> ne changerait pas la boucle.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Chien:
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Wouf&quot;</span>
+
+<span class="k">class</span> Chat:
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Miaou&quot;</span>
+
+<span class="k">class</span> Vache:
+    <span class="k">def</span> crier(<span class="k">self</span>):
+        <span class="k">return</span> <span class="s">&quot;Meuh&quot;</span>
+
+<span class="k">for</span> animal <span class="k">in</span> [Chien(), Chat(), Vache()]:
+    <span class="b">print</span>(animal.crier())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Wouf
+Miaou
+Meuh</pre></div></div></div></div></div></section><section class="slide" id="s74" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>074</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Lire une classe abstraite, mot par mot</h2><p class="o-lead">Un formulaire avec une case obligatoire : tant qu'elle est vide, il est refusé.</p></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Ce qu'on écrit</th><th>Ce que cela veut dire</th></tr></thead><tbody><tr><td><code>from abc import ABC, abstractmethod</code></td><td>« Va chercher deux outils dans la boîte <code>abc</code>, fournie avec Python. »</td></tr><tr><td><code>class Forme(ABC):</code></td><td><code>Forme</code> hérite de <code>ABC</code> (<i>Abstract Base Class</i>) : c'est un modèle.</td></tr><tr><td><code>@abstractmethod</code></td><td>Décorateur : « toute classe enfant <b>doit</b> écrire cette méthode ».</td></tr><tr><td>La phrase entre guillemets</td><td>La méthode n'a rien à faire ici. Python exige au moins une ligne : on explique ce qu'on attend.</td></tr><tr><td><code>class Carre(Forme):</code></td><td>Un enfant. S'il oublie <code>aire</code>, on ne peut pas créer de carré.</td></tr></tbody></table></div></div></section><section class="slide" id="s75" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>075</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">La classe abstraite : une règle à respecter</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>ABC</b><span>La classe sert de modèle : on ne crée pas d'objet <code>Forme</code>.</span></li><li><b>@abstractmethod</b><span>Toute classe enfant <b>doit</b> écrire cette méthode.</span></li><li><b>Utilité</b><span>Impossible d'oublier <code>aire</code> sans que Python le signale.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod
+
+<span class="k">class</span> Forme(ABC):
+    @abstractmethod
+    <span class="k">def</span> aire(<span class="k">self</span>):
+        <span class="s">&quot;&quot;&quot;Chaque forme doit calculer son aire.&quot;&quot;&quot;</span>
+
+<span class="k">class</span> Carre(Forme):
+    <span class="k">def</span> __init__(<span class="k">self</span>, cote):
+        <span class="k">self</span>.cote = cote
+
+    <span class="k">def</span> aire(<span class="k">self</span>):
+        <span class="k">return</span> <span class="k">self</span>.cote * <span class="k">self</span>.cote
+
+c = Carre(<span class="num">3</span>)
+<span class="b">print</span>(c.aire())
+<span class="c"># Forme()  provoquerait une erreur</span></pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>9</pre></div></div></div></div></div></section><section class="slide" id="s76" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>076</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ce que la règle empêche</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Python affiche</th><th>Ce qui s'est passé</th><th>Comment corriger</th></tr></thead><tbody><tr><td><code>TypeError: Can't instantiate abstract class Forme without an implementation for abstract method 'aire'</code></td><td>On essaie de créer un objet du modèle.</td><td>Créer un <code>Carre</code>, pas une <code>Forme</code></td></tr><tr><td><code>TypeError: Can't instantiate abstract class Carre without an implementation for abstract method 'aire'</code></td><td>L'enfant n'a pas écrit la méthode obligatoire (ou l'a mal nommée).</td><td>Écrire <code>def aire(self)</code></td></tr></tbody></table></div><aside class="o-call retenir"><b>À retenir</b><p>Lisez toujours la <b>dernière ligne</b> du message : elle dit ce qui ne va pas.</p></aside></div></section><section class="slide" id="s77" data-type="o_cards"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>077</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Et les interfaces ?</h2></header><div class="o-body"><div class="o-cards"><div class="o-card"><span>Python</span><h3>Pas de mot « interface »</h3><p>Contrairement à Java ou C#, ce mot n'existe pas.</p></div><div class="o-card"><span>Équivalent</span><h3>Classe abstraite vide</h3><p>Une classe <code>ABC</code> qui ne contient que des méthodes abstraites joue ce rôle.</p></div><div class="o-card"><span>Idée</span><h3>Un contrat</h3><p>« Toute forme sait donner son aire. » Chaque classe le remplit à sa façon.</p></div></div></div></div></section><section class="slide" id="s78" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Polymorphisme et classes abstraites</div><div class="r-folio"><b>078</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>35 min</div><header><h2 class="o-h">La même demande pour tous</h2></header><div class="o-body"><ol class="o-tasks"><li>Des instruments qui jouent chacun leur son.</li><li>Une classe abstraite <code>Paiement</code> et deux façons de payer.</li><li>Des formes dont on additionne les aires.</li></ol><p class="o-check"><b>Réussi si</b> ajouter une nouvelle classe ne change pas vos boucles.</p></div></div></section><section class="slide" id="s79" data-type="o_section"><div class="o-section"><div class="o-num">08</div><div><div class="o-eyebrow">Programmation orientée objet · Module 8</div><h2>La composition</h2><p class="o-q">Comment construire un objet avec d'autres objets ?</p><ul><li>faire la différence entre « est un » et « a un »</li><li>mettre un objet dans un autre</li></ul></div></div></section><section class="slide" id="s80" data-type="o_cards"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">La composition</div><div class="r-folio"><b>080</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">« Est un » ou « a un » ?</h2></header><div class="o-body"><div class="o-cards"><div class="o-card"><span>Héritage</span><h3>Est un</h3><p>Un chien <b>est un</b> animal. <code>class Chien(Animal)</code></p></div><div class="o-card"><span>Composition</span><h3>A un</h3><p>Une voiture <b>a un</b> moteur. <code>self.moteur = moteur</code></p></div><div class="o-card"><span>La question</span><h3>À se poser</h3><p>Si la phrase « est un » sonne faux, n'héritez pas.</p></div></div></div></div></section><section class="slide" id="s81" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">La composition</div><div class="r-folio"><b>081</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Construire avec des pièces</h2></header><div class="o-body"><div class="o-text"><div><p>Une voiture n'est pas un moteur : elle <b>a</b> un moteur, des roues, un volant. Chaque pièce a son propre rôle.</p><p>En Python, un attribut peut contenir <b>n'importe quelle valeur</b>, y compris un autre objet. On écrit <code>self.moteur = moteur</code>, puis on demande au moteur de faire son travail : <code>self.moteur.demarrer()</code>.</p><p>Cela s'appelle la <b>composition</b>. C'est souvent plus simple et plus souple que l'héritage.</p></div><div class="o-aside"><h3>Lire les points</h3><p><code>v.moteur.demarrer()</code> : dans la voiture, prends le moteur, puis demande-lui de démarrer.</p></div></div></div></div></section><section class="slide" id="s82" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">La composition</div><div class="r-folio"><b>082</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Un objet dans un objet</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>On crée les pièces</b><span>D'abord le moteur, puis la voiture qui le reçoit.</span></li><li><b>On délègue</b><span>La voiture demande au moteur de démarrer.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Moteur:
+    <span class="k">def</span> demarrer(<span class="k">self</span>):
+        <span class="b">print</span>(<span class="s">&quot;Vroum&quot;</span>)
+
+<span class="k">class</span> Voiture:
+    <span class="k">def</span> __init__(<span class="k">self</span>, marque, moteur):
+        <span class="k">self</span>.marque = marque
+        <span class="k">self</span>.moteur = moteur         <span class="c"># la voiture a un moteur</span>
+
+    <span class="k">def</span> partir(<span class="k">self</span>):
+        <span class="b">print</span>(<span class="k">self</span>.marque, <span class="s">&quot;part&quot;</span>)
+        <span class="k">self</span>.moteur.demarrer()
+
+m = Moteur()
+v = Voiture(<span class="s">&quot;Renault&quot;</span>, m)
+v.partir()</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Renault part
+Vroum</pre></div></div></div></div></div></section><section class="slide" id="s83" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">La composition</div><div class="r-folio"><b>083</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une liste d'objets dans un objet</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>Le panier a des livres</b><span>Il les garde dans une liste.</span></li><li><b>La boucle</b><span>Pour le total, on lit le prix de chaque livre.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">class</span> Livre:
+    <span class="k">def</span> __init__(<span class="k">self</span>, titre, prix):
+        <span class="k">self</span>.titre = titre
+        <span class="k">self</span>.prix = prix
+
+<span class="k">class</span> Panier:
+    <span class="k">def</span> __init__(<span class="k">self</span>):
+        <span class="k">self</span>.livres = []
+
+    <span class="k">def</span> ajouter(<span class="k">self</span>, livre):
+        <span class="k">self</span>.livres.append(livre)
+
+    <span class="k">def</span> total(<span class="k">self</span>):
+        somme = <span class="num">0</span>
+        <span class="k">for</span> livre <span class="k">in</span> <span class="k">self</span>.livres:
+            somme = somme + livre.prix
+        <span class="k">return</span> somme
+
+p = Panier()
+p.ajouter(Livre(<span class="s">&quot;Dune&quot;</span>, <span class="num">12</span>))
+p.ajouter(Livre(<span class="s">&quot;Emma&quot;</span>, <span class="num">9</span>))
+<span class="b">print</span>(p.total())</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>21</pre></div></div></div></div></div></section><section class="slide" id="s84" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">La composition</div><div class="r-folio"><b>084</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>35 min</div><header><h2 class="o-h">Assembler des objets</h2></header><div class="o-body"><ol class="o-tasks"><li>Une <code>Maison</code> avec sa porte.</li><li>Une <code>Equipe</code> et ses joueurs.</li><li>Une <code>Commande</code> et ses lignes.</li></ol><p class="o-check"><b>Réussi si</b> vous savez expliquer pourquoi vous n'avez pas utilisé l'héritage.</p></div></div></section><section class="slide" id="s85" data-type="o_section"><div class="o-section"><div class="o-num">09</div><div><div class="o-eyebrow">Programmation orientée objet · Module 9</div><h2>Dataclasses et énumérations</h2><p class="o-q">Comment écrire moins de code pour ranger des données ?</p><ul><li>créer une dataclass</li><li>donner la liste des valeurs possibles</li></ul></div></div></section><section class="slide" id="s86" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>086</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Des classes qui servent surtout à ranger</h2></header><div class="o-body"><div class="o-text solo"><div><p>Beaucoup de classes n'ont presque pas d'actions : un contact, un produit, une adresse. On y écrit un <code>__init__</code> qui recopie chaque valeur, toujours de la même façon.</p><p>Python sait écrire ce code pour vous : on place <code>@dataclass</code> au-dessus de la classe et on donne la liste des informations, avec le type attendu de chacune (<code>str</code> pour un texte, <code>int</code> pour un entier, <code>float</code> pour un nombre à virgule).</p><p>Une <b>énumération</b> (<code>Enum</code>) répond à un autre besoin : une information qui ne peut prendre que quelques valeurs connues, comme une taille ou un statut.</p></div></div></div></div></section><section class="slide" id="s87" data-type="o_compare"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>087</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Le même résultat en moins de lignes</h2></header><div class="o-body"><div class="o-compare"><div class="o-side a"><h3>Classe écrite à la main</h3><div class="code"><pre><span class="k">class</span> Produit:
+    <span class="k">def</span> __init__(<span class="k">self</span>, nom, prix):
+        <span class="k">self</span>.nom = nom
+        <span class="k">self</span>.prix = prix
+
+p = Produit(<span class="s">&quot;Clavier&quot;</span>, <span class="num">50</span>)</pre></div><ul><li>Chaque nom est écrit trois fois.</li></ul></div><div class="o-side b"><h3>Avec @dataclass</h3><div class="code"><pre><span class="k">from</span> dataclasses <span class="k">import</span> <span class="b">dataclass</span>
+
+@<span class="b">dataclass</span>
+<span class="k">class</span> Produit:
+    nom: <span class="b">str</span>
+    prix: <span class="b">float</span>
+
+p = Produit(<span class="s">&quot;Clavier&quot;</span>, <span class="num">50</span>)</pre></div><ul><li>Python écrit <code>__init__</code> pour vous.</li><li><code>str</code>, <code>float</code> : le type attendu.</li></ul></div></div></div></div></section><section class="slide" id="s88" data-type="o_table"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>088</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Lire une dataclass, mot par mot</h2></header><div class="o-body"><table class="o-tbl"><thead><tr><th>Ce qu'on écrit</th><th>Ce que cela veut dire</th></tr></thead><tbody><tr><td><code>from dataclasses import dataclass</code></td><td>Va chercher l'outil <code>dataclass</code>, fourni avec Python.</td></tr><tr><td><code>@dataclass</code></td><td>Décorateur, posé sur la classe : « écris <code>__init__</code> pour moi ».</td></tr><tr><td><code>nom: str</code></td><td>Il y a un attribut <code>nom</code> ; on attend un texte. Pas de <code>self.</code>.</td></tr><tr><td><code>prix: float</code></td><td>Un attribut <code>prix</code> ; on attend un nombre à virgule.</td></tr><tr><td><code>stock: int = 0</code></td><td>Un nombre entier ; s'il n'est pas donné, il vaut 0.</td></tr></tbody></table></div><aside class="o-call piege"><b>Piège</b><p>Le type est une indication pour le lecteur : Python ne le vérifie pas.</p></aside></div></section><section class="slide" id="s89" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>089</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Ce que la dataclass fait en plus</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Affichage</b><span>Lisible, sans écrire <code>__str__</code>.</span></li><li><b>Égalité</b><span>Deux produits aux mêmes valeurs sont égaux, sans écrire <code>__eq__</code>.</span></li><li><b>Valeur par défaut</b><span><code>stock: int = 0</code></span></li></ul><div class="o-run"><div class="code"><pre><span class="k">from</span> dataclasses <span class="k">import</span> <span class="b">dataclass</span>
+
+@<span class="b">dataclass</span>
+<span class="k">class</span> Produit:
+    nom: <span class="b">str</span>
+    prix: <span class="b">float</span>
+    stock: <span class="b">int</span> = <span class="num">0</span>
+
+a = Produit(<span class="s">&quot;Clavier&quot;</span>, <span class="num">50</span>)
+b = Produit(<span class="s">&quot;Clavier&quot;</span>, <span class="num">50</span>)
+
+<span class="b">print</span>(a)
+<span class="b">print</span>(a == b)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Produit(nom=&#x27;Clavier&#x27;, prix=50, stock=0)
+True</pre></div></div></div></div></div></section><section class="slide" id="s90" data-type="o_text"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>090</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Enum : pourquoi ?</h2></header><div class="o-body"><div class="o-text"><div><p>Le statut d'une commande ne peut être que « nouvelle », « payée » ou « livrée ». Avec un simple texte, rien n'empêche d'écrire <code>"paye"</code> ou <code>"Payée"</code> : le programme ne signale rien, et les tests <code>==</code> deviennent faux.</p><p>Une <b>énumération</b> écrit <b>une fois</b> la liste des valeurs permises. On choisit ensuite dans cette liste : <code>Statut.PAYEE</code>.</p><p>On l'écrit comme une classe qui hérite de <code>Enum</code>. À gauche du <code>=</code>, le <b>nom</b> utilisé dans le code ; à droite, la <b>valeur</b> qu'on peut afficher.</p></div><div class="o-aside"><h3>name et value</h3><p><code>Statut.PAYEE.name</code> donne <code>PAYEE</code>.<br><code>Statut.PAYEE.value</code> donne <code>payée</code>.</p></div></div></div></div></section><section class="slide" id="s91" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>091</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Enum : une liste de valeurs possibles</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>Enum</b><span>On écrit une fois toutes les valeurs permises.</span></li><li><b>Pourquoi</b><span><code>Statut.PAYE</code>, mal écrit, donne une erreur tout de suite. Le texte "paye" passerait.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">from</span> enum <span class="k">import</span> Enum
+
+<span class="k">class</span> Statut(Enum):
+    NOUVELLE = <span class="s">&quot;nouvelle&quot;</span>
+    PAYEE = <span class="s">&quot;payée&quot;</span>
+    LIVREE = <span class="s">&quot;livrée&quot;</span>
+
+commande = Statut.NOUVELLE
+<span class="b">print</span>(commande.value)
+
+commande = Statut.PAYEE
+<span class="b">print</span>(commande.value)
+<span class="b">print</span>(commande == Statut.PAYEE)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>nouvelle
+payée
+True</pre></div></div></div></div></div></section><section class="slide" id="s92" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>092</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Parcourir une énumération</h2></header><div class="o-body"><div class="o-split"><ul class="o-points"><li><b>name</b><span>Le nom écrit à gauche du signe égal.</span></li><li><b>value</b><span>La valeur écrite à droite.</span></li><li><b>for</b><span>La boucle passe par toutes les valeurs, dans l'ordre.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">from</span> enum <span class="k">import</span> Enum
+
+<span class="k">class</span> Couleur(Enum):
+    ROUGE = <span class="s">&quot;rouge&quot;</span>
+    VERT = <span class="s">&quot;vert&quot;</span>
+
+<span class="k">for</span> c <span class="k">in</span> Couleur:
+    <span class="b">print</span>(c.name, c.value)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>ROUGE rouge
+VERT vert</pre></div></div></div></div></div></section><section class="slide" id="s93" data-type="o_code"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>093</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Une dataclass qui utilise une énumération</h2></header><div class="o-body"><div class="o-split wide"><ul class="o-points"><li><b>couleur: Couleur</b><span>Le type attendu est votre énumération.</span></li><li><b>Couleur.VERT</b><span>On choisit une des valeurs permises.</span></li><li><b>v.couleur.value</b><span>La voiture, sa couleur, puis le texte de la couleur.</span></li></ul><div class="o-run"><div class="code"><pre><span class="k">from</span> dataclasses <span class="k">import</span> <span class="b">dataclass</span>
+<span class="k">from</span> enum <span class="k">import</span> Enum
+
+<span class="k">class</span> Couleur(Enum):
+    ROUGE = <span class="s">&quot;rouge&quot;</span>
+    VERT = <span class="s">&quot;vert&quot;</span>
+
+@<span class="b">dataclass</span>
+<span class="k">class</span> Voiture:
+    marque: <span class="b">str</span>
+    couleur: Couleur
+
+v = Voiture(<span class="s">&quot;Renault&quot;</span>, Couleur.VERT)
+<span class="b">print</span>(v.marque, v.couleur.value)</pre></div><div class="out"><span class="out-lbl">Sortie</span><pre>Renault vert</pre></div></div></div></div></div></section><section class="slide" id="s94" data-type="o_exo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Dataclasses et énumérations</div><div class="r-folio"><b>094</b> / 98</div></div><div class="main o-main"><div class="o-meta"><span>À vous</span>30 min</div><header><h2 class="o-h">Ranger des données</h2></header><div class="o-body"><ol class="o-tasks"><li>Une dataclass <code>Contact</code>.</li><li>Une énumération <code>Taille</code>.</li><li>Une dataclass <code>Boisson</code> qui utilise <code>Taille</code>.</li></ol><p class="o-check"><b>Réussi si</b> vous n'avez écrit aucun <code>__init__</code>.</p></div></div></section><section class="slide" id="s95" data-type="recap"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Synthèse</div><div class="r-folio"><b>095</b> / 98</div></div><div class="main">
+      <h2 class="h">Ce qu'il faut retenir</h2>
+      <div class="grow"></div>
+      <div class="recap"><div class="recap-row"><span class="rk">Classe et objet</span><span class="rv">La classe est le plan, l'objet la chose fabriquée.</span></div><div class="recap-row"><span class="rk">self</span><span class="rv">L'objet sur lequel on travaille.</span></div><div class="recap-row"><span class="rk">Méthodes</span><span class="rv">Les actions. Le plus souvent, avec <code>self</code>.</span></div><div class="recap-row"><span class="rk">Protéger</span><span class="rv"><code>_nom</code>, méthodes qui vérifient, <code>@property</code>.</span></div><div class="recap-row"><span class="rk">Spéciales</span><span class="rv"><code>__str__</code>, <code>__eq__</code>, <code>__lt__</code>, <code>__len__</code>, <code>__add__</code>.</span></div><div class="recap-row"><span class="rk">Héritage</span><span class="rv">« est un » ; <code>super()</code> réutilise le parent.</span></div><div class="recap-row"><span class="rk">Composition</span><span class="rv">« a un » : un objet contient d'autres objets.</span></div><div class="recap-row"><span class="rk">Données</span><span class="rv"><code>@dataclass</code> et <code>Enum</code>.</span></div></div>
+      <div class="grow"></div>
+    </div></section><section class="slide" id="s96" data-type="memo"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Synthèse</div><div class="r-folio"><b>096</b> / 98</div></div><div class="main">
+      <h2 class="h">Aide-mémoire objet</h2>
+      <div class="grow"></div>
+      <div class="memo"><div class="memo-col"><h4>Classe</h4><ul><li>class C:</li><li>def __init__(self, x):</li><li>self.x = x</li><li>objet = C(5)</li><li>objet.methode()</li></ul></div><div class="memo-col"><h4>Héritage</h4><ul><li>class Enfant(Parent):</li><li>super().__init__(x)</li><li>class Forme(ABC):</li><li>@abstractmethod</li></ul></div><div class="memo-col"><h4>Outils</h4><ul><li>@property</li><li>@classmethod</li><li>@staticmethod</li><li>__str__ / __eq__</li><li>@dataclass</li><li>class Couleur(Enum):</li></ul></div></div>
+      <div class="grow"></div>
+    </div></section><section class="slide" id="s97" data-type="o_quiz"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Synthèse</div><div class="r-folio"><b>097</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Quiz final</h2></header><div class="o-body"><ol class="o-quiz"><li><p>Quelle est la différence entre une classe et un objet ?</p></li><li><p>Que désigne <code>self</code> ?</p></li><li><p>À quoi sert <code>__str__</code> ?</p></li><li><p>« Une voiture a un moteur » : héritage ou composition ?</p></li><li><p>Que fait <code>super().__init__()</code> ?</p></li></ol></div></div></section><section class="slide" id="s98" data-type="o_quiz"><div class="rail"><div class="r-chap">Jour 5 · Objet</div><div class="r-sec">Synthèse</div><div class="r-folio"><b>098</b> / 98</div></div><div class="main o-main "><header><h2 class="o-h">Quiz final : réponses</h2></header><div class="o-body"><ol class="o-quiz solved"><li><p>Quelle est la différence entre une classe et un objet ?</p><div>La classe est le plan ; l'objet est un exemplaire fabriqué avec ce plan.</div></li><li><p>Que désigne <code>self</code> ?</p><div>L'objet sur lequel la méthode travaille.</div></li><li><p>À quoi sert <code>__str__</code> ?</p><div>À choisir ce que <code>print</code> affiche.</div></li><li><p>« Une voiture a un moteur » : héritage ou composition ?</p><div>Composition.</div></li><li><p>Que fait <code>super().__init__()</code> ?</p><div>Il exécute le <code>__init__</code> de la classe parente.</div></li></ol></div></div></section>
+</div></div>
+<script>
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const N=slides.length;
+  let i=parseInt(localStorage.getItem('py-deck-i')||'0',10);
+  if(isNaN(i)||i<0||i>=N)i=0;
+  function fit(){stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080));}
+  function render(){slides.forEach((el,k)=>el.classList.toggle('active',k===i));localStorage.setItem('py-deck-i',String(i));}
+  function go(k){i=Math.max(0,Math.min(N-1,k));render();}
+  addEventListener('resize',fit);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1);}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(i-1);}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+    else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  });
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('.code,.out'))return;
+    const x=e.clientX/innerWidth;if(x>0.66)go(i+1);else if(x<0.33)go(i-1);
+  });
+  function autofit(){
+    const bad=[];
+    // Réduit la taille du code (--k) jusqu'à ce que le contenu tienne dans 1080 px.
+    slides.forEach(s=>{
+      const t=s.dataset.type;
+      if(t==='cover'||t==='day'||t==='note'||t==='o_section')return;
+      const main=s.querySelector('.main');if(!main)return;
+      let k=1,guard=0;main.style.setProperty('--k','1');
+      const b=main.querySelector('.o-body'),min=b?0.7:0.78;
+      const over=()=>main.scrollHeight>1080||(b&&(b.scrollHeight>b.clientHeight+2||b.scrollWidth>b.clientWidth+2));
+      while(over() && k>min && guard++<24){
+        k=Math.max(min,k-0.03);main.style.setProperty('--k',k.toFixed(3));
+      }
+      const n=slides.indexOf(s)+1;
+      if(b&&over())bad.push(n);else if(b&&k<0.85)bad.push(n+'~'+k.toFixed(2));
+    });
+    document.body.dataset.overflow=bad.join(',')||'aucun';
+  }
+  fit();render();autofit();
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>autofit());}
+  addEventListener('load',autofit);
+</script></body></html>
