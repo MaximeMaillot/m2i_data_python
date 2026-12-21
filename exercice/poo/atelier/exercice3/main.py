@@ -1,4 +1,4 @@
-from exercice.poo.atelier1.exercice3.chien import Chien
+from chien import Chien
 
 
 def main():
