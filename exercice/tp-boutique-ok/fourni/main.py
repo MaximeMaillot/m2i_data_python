@@ -28,47 +28,47 @@ print(len(catalogue), "produits")
 print("--- 2. Catalogue, du moins cher au plus cher")
 catalogue.afficher()
 
-# # 3. Les valeurs absurdes sont refusées, les autres acceptées.
-# print("--- 3. Données protégées")
-# ecran = catalogue.chercher("ecran")
-# ecran.prix = -50
-# ecran.prix = 179.00
-# ecran.reapprovisionner(0)
-# ecran.reapprovisionner(3)
-# print(ecran)
+# 3. Les valeurs absurdes sont refusées, les autres acceptées.
+print("--- 3. Données protégées")
+ecran = catalogue.chercher("ecran")
+ecran.prix = -50
+ecran.prix = 179.00
+ecran.reapprovisionner(0)
+ecran.reapprovisionner(3)
+print(ecran)
 
-# # 4. Un panier n'accepte pas plus que le stock disponible.
-# print("--- 4. Paniers")
-# sara = Panier("Sara")
-# sara.ajouter(catalogue.chercher("Clavier"), 1)
-# sara.ajouter(catalogue.chercher("Souris"), 2)
-# sara.ajouter(catalogue.chercher("Casque"), 5)
-# print(sara)
-# omar = Panier("Omar")
-# omar.ajouter(catalogue.chercher("Souris"), 1)
-# omar.ajouter(ecran, 1)
-# print(omar)
+# 4. Un panier n'accepte pas plus que le stock disponible.
+print("--- 4. Paniers")
+sara = Panier("Sara")
+sara.ajouter(catalogue.chercher("Clavier"), 1)
+sara.ajouter(catalogue.chercher("Souris"), 2)
+sara.ajouter(catalogue.chercher("Casque"), 5)
+print(sara)
+omar = Panier("Omar")
+omar.ajouter(catalogue.chercher("Souris"), 1)
+omar.ajouter(ecran, 1)
+print(omar)
 
-# # 5. Additionner deux paniers donne un troisième panier.
-# print("--- 5. Fusion")
-# commun = sara + omar
-# print(commun)
-# print(len(sara), len(omar), len(commun))
+# 5. Additionner deux paniers donne un troisième panier.
+print("--- 5. Fusion")
+commun = sara + omar
+print(commun)
+print(len(sara), len(omar), len(commun))
 
-# # 6. Valider une commande met à jour le stock, ou ne fait rien du tout.
-# print("--- 6. Validation")
-# commun.valider()
-# print(len(commun))
-# nadia = Panier("Nadia")
-# karim = Panier("Karim")
-# nadia.ajouter(catalogue.chercher("Casque"), 2)
-# karim.ajouter(catalogue.chercher("Casque"), 1)
-# karim.ajouter(catalogue.chercher("Clavier"), 1)
-# nadia.valider()
-# karim.valider()
-# print(len(karim))
+# 6. Valider une commande met à jour le stock, ou ne fait rien du tout.
+print("--- 6. Validation")
+commun.valider()
+print(len(commun))
+nadia = Panier("Nadia")
+karim = Panier("Karim")
+nadia.ajouter(catalogue.chercher("Casque"), 2)
+karim.ajouter(catalogue.chercher("Casque"), 1)
+karim.ajouter(catalogue.chercher("Clavier"), 1)
+nadia.valider()
+karim.valider()
+print(len(karim))
 
-# # 7. Le catalogue reflète tout ce qui s'est passé.
-# print("--- 7. Bilan")
-# catalogue.afficher()
-# print(Produit.compteur, "produits créés")
+# 7. Le catalogue reflète tout ce qui s'est passé.
+print("--- 7. Bilan")
+catalogue.afficher()
+print(Produit.compteur, "produits créés")

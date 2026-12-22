@@ -10,7 +10,7 @@ class Catalogue:
             for p in self.produits:
                 if p == produit:
                     print(f"Doublon refusé : {produit.nom}")
-                    break
+                    return
             self.produits.add(produit)
         else:
             print(f"Erreur : Produit invalid ({produit.nom})")

@@ -2,12 +2,11 @@ class Produit:
     compteur = 0
 
     def __init__(self, nom, prix, stock):
-
         Produit.compteur += 1
         self.nom = nom
-        self._prix = None
+        self._prix = prix
         self.prix = prix
-        self._stock = None
+        self._stock = stock
         self.stock = stock
         self.ref = Produit.compteur
 
@@ -38,7 +37,7 @@ class Produit:
         if float(nouveau_prix) > 0:
             self._prix = float(nouveau_prix)
         else:
-            print(f"Erreur : Prix négatif ou nul ({nouveau_prix})")
+            print(f"Prix refusé pour {self.nom} :  {nouveau_prix}")
 
     @property
     def stock(self):
@@ -52,7 +51,7 @@ class Produit:
             print(f"Erreur : Stock négatif ({nouveau_stock})")
 
     def __str__(self):
-        return f"{self.ref} | {self.nom} : {self.prix:.2f}€ - {self.stock} en stock"
+        return f"#{self.ref} {self.nom} - {self.prix:.2f} € (stock : {self.stock})"
 
     def __eq__(self, produit):
         return self.nom.lower() == produit.nom.lower()
@@ -67,13 +66,16 @@ class Produit:
         return self.prix is not None and self.stock is not None
 
     def reapprovisionner(self, quantite):
-        self.stock += quantite
+        if quantite > 0:
+            self.stock += quantite
+        else:
+            print(f"Quantité refusée : {quantite}")
 
     def retirer(self, quantite):
-        if self.peux_retirer:
+        if self.peux_retirer(quantite):
             self.stock -= quantite
-        else:
-            print(f"Erreur : Stock insuffisant {self.stock}")
+            return True
+        return False
 
     def peux_retirer(self, quantite):
         return self.stock >= quantite
