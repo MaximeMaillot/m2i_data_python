@@ -3,6 +3,8 @@ class Produit:
 
     def __init__(self, nom, prix, stock):
         self.nom = nom
+        self._prix = None
+        self._stock = None
         self.prix = prix
         self.stock = stock
 
@@ -15,8 +17,6 @@ class Produit:
         if len(morceaux) != 3:
             return None
         (nom, prix, stock) = morceaux
-        if float(prix) <= 0 or int(stock) < 0:
-            return None
         return cls(nom, prix, stock)
 
     @property
