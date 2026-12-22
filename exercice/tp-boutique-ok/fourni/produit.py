@@ -2,31 +2,22 @@ class Produit:
     compteur = 0
 
     def __init__(self, nom, prix, stock):
-        Produit.compteur += 1
         self.nom = nom
-        self._prix = prix
         self.prix = prix
-        self._stock = stock
         self.stock = stock
+
+        Produit.compteur += 1
         self.ref = Produit.compteur
 
     @classmethod
     def from_text(cls, text):
         morceaux = text.split(";")
-        if len(morceaux) < 3:
+        if len(morceaux) != 3:
             return None
         (nom, prix, stock) = morceaux
         if float(prix) <= 0 or int(stock) < 0:
             return None
         return cls(nom, prix, stock)
-
-    @property
-    def nom(self):
-        return self._nom
-
-    @nom.setter
-    def nom(self, nouveau_nom):
-        self._nom = nouveau_nom
 
     @property
     def prix(self):
